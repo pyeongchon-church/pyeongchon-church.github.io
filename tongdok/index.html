@@ -7,12 +7,12 @@
 <meta name="description" content="평촌감리교회 평촌 사랑방 — 매일 성경통독과 가정예배">
 <meta name="robots" content="noindex, nofollow">
 <meta name="googlebot" content="noindex, nofollow">
-<meta name="theme-color" content="#F8F5F0">
+<meta name="theme-color" content="#F5F3EE">
 <link rel="stylesheet" href="./fonts/pretendardvariable-dynamic-subset.css">
 <link rel="stylesheet" href="./fonts/maruburi-dynamic-subset.css">
 <link rel="manifest" href="manifest.webmanifest" id="manifestLink">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=5">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=5">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=6">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=6">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="평촌 사랑방">
@@ -30,7 +30,7 @@
 </script>
 <style>
   html, body { word-break: keep-all; overflow-wrap: anywhere; }   /* 한글이 단어 중간에서 줄바꿈되지 않게 */
-  :root { --brown:#B54B30; --dark:#241C16; --cream:#F8F5F0; --line:#EAE3D8; }
+  :root { --brown:#4E6B45; --dark:#222420; --cream:#F5F3EE; --line:#E8E5DC; }
   * { box-sizing:border-box; }
   html, body { margin:0; height:100%; background:var(--cream); color:#2b2418;
     font-family:"Pretendard Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
@@ -40,8 +40,8 @@
   /* 앱 화면 */
   /* 아이폰 위 상태바·아래 홈 막대 영역은 비워 두고(버튼이 가려지지 않게) 앱 색으로 채움 */
   #app { position:fixed; inset:0; box-sizing:border-box; padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
-    background:#F8F5F0; }
-  #frame { width:100%; height:100%; border:0; display:block; background:#F8F5F0; }
+    background:#F5F3EE; }
+  #frame { width:100%; height:100%; border:0; display:block; background:#F5F3EE; }
   #loading { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
     gap:18px; background:var(--cream); z-index:5; transition:opacity .3s; }
   #loading img { width:96px; height:96px; border-radius:22px; box-shadow:0 6px 18px rgba(92,69,32,.25); }
@@ -58,7 +58,7 @@
   .head { text-align:center; }
   .head img { width:112px; height:112px; border-radius:26px; box-shadow:0 8px 22px rgba(92,69,32,.28); }
   .head h1 { font-family:"MaruBuri", serif; font-size:32px; font-weight:700; margin:20px 0 4px; color:var(--dark); letter-spacing:-0.3px; }
-  .church-chip { display:inline-block; margin:0 0 14px; padding:6px 14px; border-radius:16px; background:#F8E9E3; color:#A8432A; font-size:15px; font-weight:700; }
+  .church-chip { display:inline-block; margin:0 0 14px; padding:6px 14px; border-radius:16px; background:#E6ECDD; color:#3F5B38; font-size:15px; font-weight:700; }
   .head p { font-size:17px; margin:0; color:#5e5240; line-height:1.55; }
   .badge { display:inline-block; margin-top:12px; padding:5px 12px; border-radius:20px; background:#efe3cb;
     color:var(--dark); font-size:15px; font-weight:700; }
@@ -106,7 +106,7 @@
 <!-- ① 설치 안내 -->
 <div id="install" hidden>
   <div class="head">
-    <img src="icons/icon-192.png?v=5" alt="평촌 사랑방 아이콘">
+    <img src="icons/icon-192.png?v=6" alt="평촌 사랑방 아이콘">
     <h1>평촌 사랑방</h1>
     <div class="church-chip">✝ 평촌감리교회</div>
     <p>휴대폰 홈 화면에 추가해 두면<br>앱처럼 한 번에 열 수 있어요.</p>
@@ -298,9 +298,9 @@
 
   // 어두운 화면: 앱 위·아래 여백과 상태바 색도 맞춤
   function applyTheme(dark) {
-    $('app').style.background = dark ? '#17130F' : '';
-    frame.style.background = dark ? '#17130F' : '';
-    var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', dark ? '#17130F' : '#F8F5F0');
+    $('app').style.background = dark ? '#12150F' : '';
+    frame.style.background = dark ? '#12150F' : '';
+    var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', dark ? '#12150F' : '#F5F3EE');
   }
   try { if (localStorage.getItem('tongdok_shell_dark') === '1') applyTheme(true); } catch (e) {}
 
