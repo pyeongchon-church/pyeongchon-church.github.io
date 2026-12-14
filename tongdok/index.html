@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>평촌감리교회 매일통독</title>
+<meta name="description" content="평촌감리교회 매일 성경통독 — 오늘의 본문, 통독 영상, 통독 체크">
+<meta name="robots" content="noindex, nofollow">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="theme-color" content="#8a6d3b">
+<link rel="stylesheet" href="./fonts/pretendardvariable-dynamic-subset.css">
+<link rel="manifest" href="manifest.webmanifest" id="manifestLink">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="매일통독">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>
+  // ───── 설정: 구글 시트 웹앱 주소 (.../exec 로 끝나는 주소) ─────
+  window.WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbz6WMuDn_xIXEgOBgmrmsg--VuVhbqFtC6AkaaZfw6rOJj_1y2bYG-zceuAxAaSsEM3Yw/exec';
+  // ───── 알림(OneSignal) App ID — 공개돼도 되는 값 ─────
+  window.ONESIGNAL_APP_ID = 'c86ebd10-0643-4eac-8867-cf5c3ae5ceee';
+</script>
+<style>
+  html, body { word-break: keep-all; overflow-wrap: anywhere; }   /* 한글이 단어 중간에서 줄바꿈되지 않게 */
+  :root { --brown:#8a6d3b; --dark:#5c4520; --cream:#f6f1e7; --line:#e3d7c1; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:var(--cream); color:#2b2418;
+    font-family:"Pretendard Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    -webkit-text-size-adjust:100%; }
+  [hidden] { display:none !important; }
+
+  /* 앱 화면 */
+  /* 아이폰 위 상태바·아래 홈 막대 영역은 비워 두고(버튼이 가려지지 않게) 앱 색으로 채움 */
+  #app { position:fixed; inset:0; box-sizing:border-box; padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+    background:linear-gradient(#f6f2ea 50%, #fff 50%); }
+  #frame { width:100%; height:100%; border:0; display:block; background:#f6f2ea; }
+  #loading { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:18px; background:var(--cream); z-index:5; transition:opacity .3s; }
+  #loading img { width:96px; height:96px; border-radius:22px; box-shadow:0 6px 18px rgba(92,69,32,.25); }
+  #loading p { margin:0; font-size:17px; color:var(--dark); }
+  .spin { width:28px; height:28px; border:3px solid var(--line); border-top-color:var(--brown); border-radius:50%;
+    animation:spin 0.9s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  #offline { position:fixed; inset:0; z-index:6; background:var(--cream); display:flex; flex-direction:column;
+    align-items:center; justify-content:center; padding:30px; text-align:center; gap:14px; }
+  #offline p { font-size:18px; line-height:1.6; margin:0; }
+
+  /* 설치 안내 화면 */
+  #install { max-width:520px; margin:0 auto; padding:calc(28px + env(safe-area-inset-top)) 20px 40px; }
+  .head { text-align:center; }
+  .head img { width:112px; height:112px; border-radius:26px; box-shadow:0 8px 22px rgba(92,69,32,.28); }
+  .head h1 { font-size:25px; margin:18px 0 6px; color:var(--dark); letter-spacing:-0.5px; }
+  .head p { font-size:17px; margin:0; color:#5e5240; line-height:1.55; }
+  .badge { display:inline-block; margin-top:12px; padding:5px 12px; border-radius:20px; background:#efe3cb;
+    color:var(--dark); font-size:15px; font-weight:700; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:18px; padding:20px 18px; margin-top:22px;
+    box-shadow:0 2px 8px rgba(92,69,32,.06); }
+  .card h2 { font-size:19px; margin:0 0 14px; color:var(--dark); }
+  ol.steps { list-style:none; padding:0; margin:0; counter-reset:s; }
+  ol.steps li { counter-increment:s; position:relative; padding:0 0 16px 46px; font-size:18px; line-height:1.55; }
+  ol.steps li:last-child { padding-bottom:0; }
+  ol.steps li::before { content:counter(s); position:absolute; left:0; top:-1px; width:32px; height:32px;
+    border-radius:50%; background:var(--brown); color:#fff; font-weight:700; font-size:17px;
+    display:flex; align-items:center; justify-content:center; }
+  ol.steps b { color:var(--dark); }
+  .ico { display:inline-flex; vertical-align:-6px; width:28px; height:28px; border:1px solid var(--line);
+    border-radius:7px; align-items:center; justify-content:center; background:#faf7f1; margin:0 2px; }
+  .ico svg { width:18px; height:18px; }
+  .btn { display:block; width:100%; border:0; border-radius:14px; padding:17px 14px; font-size:19px; font-weight:700;
+    background:var(--brown); color:#fff; text-align:center; text-decoration:none; cursor:pointer; font-family:inherit; }
+  .btn:active { background:var(--dark); }
+  .btn.ghost { background:transparent; color:var(--dark); border:1.5px solid var(--line); font-size:17px; padding:14px; }
+  .note { font-size:15px; color:#7a6c55; line-height:1.55; margin:14px 0 0; }
+  .skip { display:block; text-align:center; margin-top:26px; font-size:17px; color:#7a6c55; }
+  .done { text-align:center; font-size:18px; line-height:1.6; }
+
+  /* 알림 설정 */
+  #sheetBg { position:fixed; inset:0; z-index:8; background:rgba(0,0,0,.45); display:flex; align-items:flex-end; justify-content:center; }
+  #sheet { background:var(--cream); width:100%; max-width:520px; border-radius:20px 20px 0 0; padding:22px 20px calc(24px + env(safe-area-inset-bottom)); }
+  #sheet h2 { margin:0 0 4px; font-size:21px; color:var(--dark); }
+  #sheet .sub { margin:0 0 16px; font-size:15px; color:#7a6c55; line-height:1.5; }
+  .row { display:flex; align-items:center; justify-content:space-between; background:#fff; border:1px solid var(--line);
+    border-radius:14px; padding:14px 16px; font-size:18px; margin-bottom:12px; }
+  .sw { position:relative; width:56px; height:32px; border-radius:16px; background:#cfc6b6; border:0; cursor:pointer; transition:background .2s; flex:0 0 auto; }
+  .sw::after { content:''; position:absolute; left:4px; top:4px; width:24px; height:24px; border-radius:50%; background:#fff; transition:left .2s; }
+  .sw.on { background:var(--brown); } .sw.on::after { left:28px; }
+  .tbox { display:flex; align-items:center; gap:10px; margin:8px 0 4px; }
+  .tbox select { flex:1; min-width:0; font-size:19px; font-family:inherit; color:var(--dark); background:#fff; border:1.5px solid var(--line); border-radius:12px; padding:11px 8px; -webkit-appearance:none; appearance:none; text-align:center; text-align-last:center; }
+  #pushTimeSave:disabled { opacity:.5; }
+  .thint { font-size:14px; color:#7a6c55; margin:2px 0 0; }
+  #pushMsg { font-size:15px; color:#7a6c55; line-height:1.55; margin:10px 0 0; min-height:1em; }
+  #pushMsg.warn { color:#b0472f; }
+</style>
+</head>
+<body>
+
+<!-- ① 설치 안내 -->
+<div id="install" hidden>
+  <div class="head">
+    <img src="icons/icon-192.png" alt="매일통독 아이콘">
+    <h1>평촌감리교회 매일통독</h1>
+    <p>휴대폰 홈 화면에 추가해 두면<br>앱처럼 한 번에 열 수 있어요.</p>
+    <span class="badge" id="roleBadge" hidden></span>
+  </div>
+
+  <!-- 카카오톡 등 앱 안 브라우저 -->
+  <div class="card" id="g-inapp" hidden>
+    <h2>먼저 인터넷 앱으로 열어 주세요</h2>
+    <ol class="steps" id="inappSteps"></ol>
+    <p class="note">카카오톡 안에서는 홈 화면에 추가할 수 없어요.</p>
+  </div>
+
+  <!-- 안드로이드: 설치 버튼 -->
+  <div class="card" id="g-android-btn" hidden>
+    <h2>버튼 하나면 끝나요</h2>
+    <button class="btn" id="installBtn">📲 홈 화면에 추가하기</button>
+    <p class="note">버튼을 누른 뒤 나오는 창에서 <b>‘설치’</b> 또는 <b>‘추가’</b>를 눌러 주세요.</p>
+  </div>
+
+  <!-- 안드로이드: 크롬 수동 -->
+  <div class="card" id="g-android-chrome" hidden>
+    <h2>이렇게 추가해요 (크롬)</h2>
+    <ol class="steps">
+      <li>오른쪽 위 <span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span> 를 눌러요.</li>
+      <li><b>‘홈 화면에 추가’</b> 또는 <b>‘앱 설치’</b>를 눌러요.</li>
+      <li><b>‘설치’</b>(또는 ‘추가’)를 누르면 홈 화면에 아이콘이 생겨요.</li>
+    </ol>
+  </div>
+
+  <!-- 안드로이드: 삼성 인터넷 -->
+  <div class="card" id="g-samsung" hidden>
+    <h2>이렇게 추가해요 (삼성 인터넷)</h2>
+    <ol class="steps">
+      <li>아래쪽 <span class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="2" rx="1"/><rect x="4" y="11" width="16" height="2" rx="1"/><rect x="4" y="16" width="16" height="2" rx="1"/></svg></span> (메뉴)를 눌러요.</li>
+      <li><b>‘현재 페이지 추가’</b>를 누르고 <b>‘홈 화면’</b>을 골라요.</li>
+      <li><b>‘추가’</b>를 누르면 홈 화면에 아이콘이 생겨요.</li>
+    </ol>
+    <p class="note">주소창에 <b>⬇︎ 설치</b> 아이콘이 보이면 그걸 눌러도 돼요.</p>
+  </div>
+
+  <!-- 아이폰: 사파리 -->
+  <div class="card" id="g-ios" hidden>
+    <h2>이렇게 추가해요 (아이폰)</h2>
+    <ol class="steps">
+      <li>화면 아래(또는 위)의 공유 버튼 <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#2f6fd6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-8"/></svg></span> 을 눌러요.<br><span style="font-size:15px;color:#7a6c55">버튼이 안 보이면 화면을 살짝 위로 올리거나 주소창의 ··· 를 눌러요.</span></li>
+      <li>목록을 아래로 내려 <b>‘홈 화면에 추가’</b>를 눌러요.</li>
+      <li>오른쪽 위 <b>‘추가’</b>를 누르면 홈 화면에 아이콘이 생겨요.</li>
+    </ol>
+  </div>
+
+  <!-- 아이폰: 사파리 아닌 브라우저 -->
+  <div class="card" id="g-ios-other" hidden>
+    <h2>사파리로 열어 주세요</h2>
+    <ol class="steps">
+      <li>아래 버튼으로 주소를 복사해요.</li>
+      <li><b>사파리(Safari)</b>를 열고 주소창에 붙여 넣어요.</li>
+      <li>공유 버튼 → <b>‘홈 화면에 추가’</b>를 눌러요.</li>
+    </ol>
+    <button class="btn ghost" style="margin-top:16px" onclick="copyLink(this)">🔗 주소 복사하기</button>
+  </div>
+
+  <!-- 컴퓨터 등 -->
+  <div class="card" id="g-other" hidden>
+    <h2>휴대폰에서 열어 주세요</h2>
+    <p class="note" style="margin:0;font-size:17px">이 화면은 휴대폰 홈 화면에 추가하기 위한 안내예요. 휴대폰 카메라로 교회에서 나눠 드린 QR 코드를 찍어 주세요.</p>
+  </div>
+
+  <!-- 설치 완료 -->
+  <div class="card done" id="g-done" hidden>
+    ✅ 홈 화면에 추가되었어요!<br>이제 홈 화면의 <b>‘매일통독’</b> 아이콘을 눌러 열어 주세요.
+  </div>
+
+  <a href="#" class="skip" id="skipLink">설치하지 않고 바로 보기 ›</a>
+</div>
+
+<!-- ② 앱 화면 -->
+<div id="app" hidden>
+  <iframe id="frame" title="오늘의 통독" allow="autoplay; fullscreen; encrypted-media; picture-in-picture; clipboard-write" allowfullscreen></iframe>
+</div>
+<div id="sheetBg" hidden>
+  <div id="sheet" role="dialog" aria-label="알림 설정">
+    <h2>🔔 통독 알림 설정</h2>
+    <p class="sub">정한 시간에 그날 통독 범위를 알려 드려요.</p>
+    <div class="row"><span>매일 통독 알림</span><button class="sw" id="pushSw" aria-label="알림 켜기/끄기"></button></div>
+    <div id="hourBox">
+      <div style="font-size:16px;color:var(--dark);font-weight:700;margin:4px 0 2px">받을 시간 <span style="font-weight:400;color:#7a6c55;font-size:15px">(10분 단위)</span></div>
+      <div class="tbox">
+        <select id="pushAp" aria-label="오전 오후"><option value="0">오전</option><option value="1">오후</option></select>
+        <select id="pushH" aria-label="시"></select>
+        <select id="pushM" aria-label="분"></select>
+      </div>
+      <button class="btn" id="pushTimeSave" style="margin-top:8px">이 시간으로 저장</button>
+      <p class="thint">고른 뒤 ‘이 시간으로 저장’을 눌러 주세요.</p>
+    </div>
+    <p id="pushMsg"></p>
+    <button class="btn ghost" id="sheetClose" style="margin-top:14px">닫기</button>
+  </div>
+</div>
+<div id="loading" hidden><img src="icons/icon-192.png" alt=""><div class="spin"></div><p>오늘의 통독을 불러오고 있어요</p></div>
+<div id="offline" hidden>
+  <img src="icons/icon-192.png" alt="" style="width:80px;height:80px;border-radius:18px">
+  <p>인터넷에 연결되어 있지 않아요.<br>와이파이나 데이터를 켠 뒤 다시 눌러 주세요.</p>
+  <button class="btn" style="max-width:260px" onclick="openApp()">다시 시도</button>
+</div>
+
+<script>
+(function () {
+  var EXEC = window.WEBAPP_URL;
+  var KEYS = ['leader', 'admin', 'g', 'view', 'd'];   // 웹앱으로 넘겨줄 주소 값
+  var ROLE_KEY = 'tongdok_role';
+  var ua = navigator.userAgent || '';
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isAndroid = /Android/i.test(ua);
+  var isKakao = /KAKAOTALK/i.test(ua);
+  var isInApp = isKakao || /NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|BAND\/|DaumApps|everytimeApp|; wv\)/i.test(ua);
+  var isSamsung = /SamsungBrowser/i.test(ua);
+  var isIOSSafari = isIOS && /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|Whale|NAVER|KAKAOTALK/i.test(ua);
+  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  var $ = function (id) { return document.getElementById(id); };
+  function store(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+  // ── 주소 값 읽기: 속장/관리자 링크는 기억해 두기 ──
+  var here = new URLSearchParams(location.search);
+  if (here.get('reset') === '1') store(ROLE_KEY, null);
+  var role = null;
+  if (here.get('leader')) role = 'leader=' + encodeURIComponent(here.get('leader'));
+  else if (here.get('admin')) role = 'admin=' + encodeURIComponent(here.get('admin'));
+  if (role) store(ROLE_KEY, role); else role = load(ROLE_KEY);
+
+  // 아이폰은 속장/관리자 주소 그대로 홈 화면에 저장되게 (manifest 시작 주소가 덮어쓰지 않도록)
+  if (isIOS && (here.get('leader') || here.get('admin'))) {
+    var ml = $('manifestLink'); if (ml) ml.parentNode.removeChild(ml);
+  }
+
+  function startParams() {
+    var p = new URLSearchParams();
+    KEYS.forEach(function (k) { if (here.get(k)) p.set(k, here.get(k)); });
+    if (!p.get('leader') && !p.get('admin') && role) {
+      new URLSearchParams(role).forEach(function (v, k) { p.set(k, v); });
+    }
+    return p;
+  }
+
+  // ── 앱 화면 ──
+  var frame = $('frame'), loadedDay = '', current = null, hiddenAt = 0, innerWin = null, innerOrigin = '';
+  // 보안: 우리 통독 화면(iframe 안의 구글 웹앱)이 보낸 신호만 받기
+  function fromOurApp(ev) {
+    var o = String(ev.origin || '');
+    if (o !== 'https://script.google.com' && !/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(o)) return false;
+    var w = ev.source;
+    for (var i = 0; w && i < 5; i++) {   // 구글 웹앱은 iframe 안에 한두 겹 더 들어 있어서 위로 올라가며 확인
+      if (w === frame.contentWindow) return true;
+      try { if (w === w.parent) break; w = w.parent; } catch (e) { return false; }
+    }
+    return false;
+  }
+  function kstDay() { return new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); }
+  function srcFor(p) { var q = new URLSearchParams(p); q.set('app', '1'); return EXEC + '?' + q.toString(); }
+  function showLoading() { var l = $('loading'); l.hidden = false; l.style.opacity = '1'; }
+  function hideLoading() { var l = $('loading'); l.style.opacity = '0'; setTimeout(function () { l.hidden = true; }, 300); }
+
+  function navigate(p, push) {
+    holding = false;
+    current = new URLSearchParams(p);
+    if (!navigator.onLine) { $('offline').hidden = false; return; }
+    $('offline').hidden = true;
+    showLoading();
+    var src = srcFor(current);
+    // 웹앱 안의 이동은 iframe 기록 대신 앱 기록으로 남겨 뒤로가기가 자연스럽게
+    if (frame.getAttribute('src')) { try { frame.contentWindow.location.replace(src); } catch (e) { frame.src = src; } }
+    else frame.src = src;
+    var q = current.toString();
+    // 주소창에는 속장·관리자 코드를 남기지 않음 (알림 서비스 등 바깥으로 새지 않게)
+    var vis = new URLSearchParams(current); vis.delete('leader'); vis.delete('admin');
+    var vq = vis.toString();
+    var url = location.pathname + (vq ? '?' + vq : '');
+    if (push) history.pushState({ q: q }, '', url); else history.replaceState({ q: q }, '', url);
+    loadedDay = kstDay();
+  }
+
+  window.openApp = function () {
+    $('install').hidden = true; $('app').hidden = false;
+    navigate(current || startParams(), false);
+    pushInit();
+  };
+
+  // 어두운 화면: 앱 위·아래 여백과 상태바 색도 맞춤
+  function applyTheme(dark) {
+    $('app').style.background = dark ? 'linear-gradient(#16130f 50%, #1a1713 50%)' : '';
+    frame.style.background = dark ? '#16130f' : '';
+    var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', dark ? '#16130f' : '#8a6d3b');
+  }
+  try { if (localStorage.getItem('tongdok_shell_dark') === '1') applyTheme(true); } catch (e) {}
+
+  var holding = false;   // 웹앱이 '오늘 화면 그리는 중'이라고 알려 오면 로딩 화면을 그대로 둠
+  frame.addEventListener('load', function () { setTimeout(function () { if (!holding) hideLoading(); }, 600); });
+  setTimeout(hideLoading, 15000);   // 혹시 느려도 15초 뒤엔 화면 보여주기
+
+  window.addEventListener('message', function (ev) {
+    if (!fromOurApp(ev)) return;
+    var d = ev.data || {};
+    if (d.tongdokReady) { innerWin = ev.source; innerOrigin = ev.origin; postPush(); holding = !!d.hold; if (!holding) hideLoading(); else setTimeout(function () { if (holding) { holding = false; hideLoading(); } }, 12000); return; }
+    if (d.tongdokShown) { holding = false; hideLoading(); return; }
+    if (d.tongdokOpenPush) { openSheet(); return; }
+    if (d.tongdokTheme) { applyTheme(d.tongdokTheme === 'dark'); try { localStorage.setItem('tongdok_shell_dark', d.tongdokTheme === 'dark' ? '1' : ''); } catch (e) {} return; }
+    if (typeof d.tongdokNav !== 'string') return;
+    var u; try { u = new URL(d.tongdokNav); } catch (e) { return; }
+    var p = new URLSearchParams();
+    KEYS.forEach(function (k) { if (u.searchParams.get(k)) p.set(k, u.searchParams.get(k)); });
+    navigate(p, true);
+  });
+
+  window.addEventListener('popstate', function (ev) {
+    if ($('app').hidden) return;
+    var q = (ev.state && ev.state.q) || '';
+    current = new URLSearchParams(q);
+    showLoading();
+    try { frame.contentWindow.location.replace(srcFor(current)); } catch (e) { frame.src = srcFor(current); }
+  });
+
+  // 다음 날 다시 열었을 때, 오래 쉬었다 돌아왔을 때 새로 불러오기
+  document.addEventListener('visibilitychange', function () {
+    if ($('app').hidden) return;
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    var away = hiddenAt ? Date.now() - hiddenAt : 0;
+    if ((current && !current.get('d') && loadedDay && loadedDay !== kstDay()) || away > 30 * 60e3) {
+      navigate(current || startParams(), false);
+    }
+  });
+  window.addEventListener('online', function () { if (!$('offline').hidden) window.openApp(); });
+
+  // ── 설치 안내 화면 ──
+  function show(id) { $(id).hidden = false; }
+  window.copyLink = function (btn) {
+    var link = location.href;
+    function ok() { btn.textContent = '✅ 복사했어요'; }
+    if (navigator.clipboard) navigator.clipboard.writeText(link).then(ok, function () { prompt('주소를 길게 눌러 복사하세요', link); });
+    else prompt('주소를 길게 눌러 복사하세요', link);
+  };
+
+  function guide() {
+    $('install').hidden = false;
+    var r = here.get('leader') ? '속장용 링크예요' : here.get('admin') ? '관리자용 링크예요' : '';
+    if (r) { $('roleBadge').textContent = '🔑 ' + r; $('roleBadge').hidden = false; }
+
+    if (isInApp) {
+      var s = $('inappSteps');
+      if (isKakao) {
+        // 카카오톡이면 바로 바깥 브라우저로 넘기기
+        location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href);
+        s.innerHTML = isIOS
+          ? '<li>오른쪽 아래 <b>···</b> 또는 <span class="ico">⤴︎</span> 를 눌러요.</li><li><b>‘Safari로 열기’</b> 또는 <b>‘다른 브라우저로 열기’</b>를 눌러요.</li><li>열린 화면에서 다시 안내를 따라 주세요.</li>'
+          : '<li>화면 위나 아래의 <b>⋮</b> 를 눌러요.</li><li><b>‘다른 브라우저로 열기’</b>를 눌러요.</li><li>열린 화면에서 다시 안내를 따라 주세요.</li>';
+      } else {
+        s.innerHTML = '<li>화면의 <b>⋮</b> 또는 <b>···</b> 메뉴를 눌러요.</li><li><b>‘다른 브라우저로 열기’</b>(아이폰은 ‘Safari로 열기’)를 눌러요.</li><li>열린 화면에서 다시 안내를 따라 주세요.</li>';
+      }
+      show('g-inapp');
+    } else if (isIOS) {
+      show(isIOSSafari ? 'g-ios' : 'g-ios-other');
+    } else if (isAndroid) {
+      show(isSamsung ? 'g-samsung' : 'g-android-chrome');
+    } else {
+      show('g-other');
+    }
+  }
+
+  var deferred = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); deferred = e;
+    if ($('install').hidden || isInApp) return;
+    $('g-android-btn').hidden = false;
+    $('g-android-chrome').hidden = true; $('g-samsung').hidden = true;
+  });
+  $('installBtn').addEventListener('click', function () {
+    if (!deferred) return;
+    deferred.prompt();
+    deferred.userChoice.then(function (c) {
+      if (c && c.outcome === 'accepted') { $('g-android-btn').hidden = true; $('g-done').hidden = false; }
+      deferred = null;
+    });
+  });
+  window.addEventListener('appinstalled', function () {
+    $('g-android-btn').hidden = true; $('g-android-chrome').hidden = true; $('g-samsung').hidden = true;
+    $('g-done').hidden = false;
+  });
+  $('skipLink').addEventListener('click', function (e) { e.preventDefault(); window.openApp(); });
+
+  // ── 알림 설정 (OneSignal) ──
+  // 개인정보: OneSignal 프로그램은 설치된 앱에서 ① 알림 설정을 열 때 ② 알림을 켠 휴대폰이 사흘에 한 번 연결을 확인할 때만 불러와요.
+  var PKEY = 'tongdok_push', HKEY = 'tongdok_push_hour', MKEY = 'tongdok_push_min', TKEY = 'tongdok_push_mtag', LKEY = 'tongdok_push_seen', OS = null, osWait = [];
+  var STEP = 10, DEF_MIN = 7 * 60;   // 10분 단위, 기본 오전 7시 (웹앱 코드와 같아야 함)
+  // m = 자정부터 몇 분 (6시 40분 → 400)
+  function timeLabel(m) {
+    var h = Math.floor(m / 60), mm = m % 60;
+    var t = h === 0 ? '밤 12시' : h < 6 ? '새벽 ' + h + '시' : h < 12 ? '오전 ' + h + '시' : h === 12 ? '낮 12시' : h < 18 ? '오후 ' + (h - 12) + '시' : h < 21 ? '저녁 ' + (h - 12) + '시' : '밤 ' + (h - 12) + '시';
+    return t + (mm ? ' ' + mm + '분' : '');
+  }
+  // 오전/오후 · 시(1~12) · 분(00~50) 고르는 칸
+  (function () {
+    var h = $('pushH'), mm = $('pushM'), i;
+    for (i = 1; i <= 12; i++) { var o = document.createElement('option'); o.value = String(i % 12); o.textContent = i + '시'; h.appendChild(o); }
+    for (i = 0; i < 60; i += STEP) { var q = document.createElement('option'); q.value = String(i); q.textContent = ('0' + i).slice(-2) + '분'; mm.appendChild(q); }
+  })();
+  function toSelects(m) {
+    var h = Math.floor(m / 60);
+    $('pushAp').value = h >= 12 ? '1' : '0';
+    $('pushH').value = String(h % 12);
+    $('pushM').value = String(Math.floor((m % 60) / STEP) * STEP);
+  }
+  function fromSelects() {
+    var m = (Number($('pushAp').value) * 12 + Number($('pushH').value)) * 60 + Number($('pushM').value);
+    return m >= 0 && m < 1440 ? m : null;
+  }
+  function myMin() {
+    var m = parseInt(load(MKEY), 10);
+    if (m >= 0 && m < 1440) return Math.round(m / STEP) * STEP % 1440;
+    var h = parseInt(load(HKEY), 10);   // 예전 방식(정각 선택)
+    return h >= 0 && h < 24 ? h * 60 : DEF_MIN;
+  }
+  function saveTags(O, m) {   // OneSignal에는 '몇 분'만 저장 (예전 'hour' 태그는 지움)
+    return Promise.resolve(O.User.addTag('m', String(m))).then(function () {
+      try { return O.User.removeTag('hour'); } catch (e) {}
+    }).then(function () { store(TKEY, String(m)); });
+  }
+  function pushSupported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+  function loadOS(cb) {
+    if (OS) return cb(OS);
+    osWait.push(cb);
+    if (osWait.length > 1) return;
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    var s = document.createElement('script');
+    s.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js'; s.defer = true;
+    s.onerror = function () { var w = osWait; osWait = []; w.forEach(function (f) { f(null); }); };
+    document.head.appendChild(s);
+    window.OneSignalDeferred.push(function (O) {
+      return O.init({ appId: window.ONESIGNAL_APP_ID }).then(function () {
+        OS = O; store(LKEY, String(Date.now()));
+        var w = osWait; osWait = []; w.forEach(function (f) { f(O); });
+      }).catch(function () { var w = osWait; osWait = []; w.forEach(function (f) { f(null); }); });
+    });
+  }
+  // 통독 화면(웹앱)에 알림 상태를 알려 줌 → 이름 줄 '🔔 알림'과 안내 카드
+  //   on: 켜짐 / off: 꺼짐(안내 카드 보임) / guide: 지금 휴대폰에서는 켤 수 없음(링크만, 누르면 안내)
+  function pushState() {
+    if (load(PKEY) === 'on') return 'on';
+    if (!pushSupported() || (isIOS && !standalone) || (!standalone && !isAndroid)) return 'guide';
+    return 'off';
+  }
+  function postPush() { if (innerWin && innerOrigin) { try { innerWin.postMessage({ tongdokPush: pushState(), m: myMin() }, innerOrigin); } catch (e) {} } }
+  function pushInit() {
+    var on = load(PKEY) === 'on';
+    // 알림을 켠 휴대폰은 사흘에 한 번 OneSignal 연결 상태를 확인(구독 유지)
+    var needTag = on && load(TKEY) !== String(myMin());   // 예전 방식으로 켠 휴대폰은 새 방식 태그로 한 번 바꿔 줌
+    if (on && (needTag || Date.now() - Number(load(LKEY) || 0) > 3 * 86400e3)) setTimeout(function () {
+      loadOS(function (O) { if (O && needTag) saveTags(O, myMin()).catch(function () {}); });
+    }, 4000);
+  }
+  function msg(t, warn) { var m = $('pushMsg'); m.textContent = t || ''; m.className = warn ? 'warn' : ''; }
+  function renderSheet() {
+    var on = load(PKEY) === 'on';
+    $('pushSw').className = 'sw' + (on ? ' on' : '');
+    $('hourBox').style.opacity = on ? '1' : '.45';
+    toSelects(myMin());
+    postPush();
+  }
+  function openSheet() {
+    $('sheetBg').hidden = false; renderSheet();
+    if (!pushSupported()) {
+      msg(isIOS ? '아이폰은 iOS 16.4 이상에서, 홈 화면의 매일통독 아이콘으로 연 앱에서만 알림을 받을 수 있어요.'
+                : '이 휴대폰(인터넷 앱)에서는 알림을 지원하지 않아요. 크롬이나 삼성 인터넷으로 설치해 주세요.', true);
+      return;
+    }
+    if (isIOS && !standalone) { msg('홈 화면의 매일통독 아이콘으로 앱을 열어야 알림을 켤 수 있어요.', true); return; }
+    if (Notification.permission === 'denied') msg('휴대폰 설정에서 알림이 꺼져 있어요. 설정 → 알림 → 매일통독(또는 크롬)에서 허용해 주세요.', true);
+    else msg('');   // 평소엔 비워 두고, 저장했을 때·문제가 있을 때만 안내
+  }
+  function setPush(turnOn) {
+    if (!pushSupported() || (isIOS && !standalone)) return openSheet();
+    msg('잠시만 기다려 주세요…');
+    loadOS(function (O) {
+      if (!O) return msg('알림 서비스에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.', true);
+      var p = turnOn
+        ? O.User.PushSubscription.optIn().then(function () { return saveTags(O, myMin()); })
+        : O.User.PushSubscription.optOut();
+      Promise.resolve(p).then(function () {
+        if (turnOn && !(O.User.PushSubscription.optedIn || Notification.permission === 'granted')) {
+          store(PKEY, null); renderSheet();
+          return msg(Notification.permission === 'denied'
+            ? '알림이 허용되지 않았어요. 휴대폰 설정 → 알림 → 매일통독(또는 크롬)에서 허용한 뒤 다시 켜 주세요.'
+            : '알림 허용 창에서 ‘허용’을 눌러야 알림을 받을 수 있어요.', true);
+        }
+        store(PKEY, turnOn ? 'on' : null); renderSheet();
+        if (turnOn && 'serviceWorker' in navigator) navigator.serviceWorker.register('OneSignalSDKWorker.js', { scope: './' }).catch(function () {});
+        msg(turnOn ? '알림을 켰어요. 매일 ' + timeLabel(myMin()) + '에 알려 드릴게요.' : '알림을 껐어요. 언제든 다시 켤 수 있어요.');
+      }).catch(function () { msg('잠시 후 다시 눌러 주세요.', true); });
+    });
+  }
+  function setTime() {
+    var m = fromSelects();
+    if (m == null) return msg('시간을 다시 골라 주세요.', true);
+    if (load(PKEY) !== 'on') { store(MKEY, String(m)); renderSheet(); return msg('알림을 켜면 매일 ' + timeLabel(m) + '에 알려 드릴게요.'); }
+    msg('저장하는 중…'); $('pushTimeSave').disabled = true;
+    loadOS(function (O) {
+      if (!O) { $('pushTimeSave').disabled = false; return msg('알림 서비스에 연결하지 못했어요. 다시 눌러 주세요.', true); }
+      saveTags(O, m).then(function () {
+        store(MKEY, String(m)); renderSheet();   // 알림 서비스에 저장된 뒤 → 통독 화면이 서버에 시각을 알려 바로 예약
+        $('pushTimeSave').disabled = false;
+        msg('저장했어요. 매일 ' + timeLabel(m) + '에 알려 드릴게요.');
+      }).catch(function () { $('pushTimeSave').disabled = false; msg('잠시 후 다시 눌러 주세요.', true); });
+    });
+  }
+  $('pushTimeSave').onclick = setTime;
+  $('sheetClose').onclick = function () { $('sheetBg').hidden = true; };
+  $('sheetBg').onclick = function (e) { if (e.target === $('sheetBg')) $('sheetBg').hidden = true; };
+  $('pushSw').onclick = function () { setPush(load(PKEY) !== 'on'); };
+
+  // ── 시작 ──
+  // 서비스 워커: 알림을 켠 휴대폰만 알림용(OneSignalSDKWorker.js), 아니면 첫 화면 저장용(sw.js)
+  // → 알림을 켜기 전에는 OneSignal 쪽 파일을 전혀 불러오지 않아요.
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register(load(PKEY) === 'on' ? 'OneSignalSDKWorker.js' : 'sw.js', { scope: './' }).catch(function () {});
+  }
+  if (standalone || here.get('open') === '1') window.openApp(); else guide();
+})();
+</script>
+</body>
+</html>
