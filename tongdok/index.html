@@ -17,6 +17,11 @@
 <meta name="apple-mobile-web-app-title" content="매일통독">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
+  // 보안: 다른 사이트가 이 앱을 몰래 감싸서 띄우면(클릭재킹) 화면을 숨기고 동작하지 않아요
+  window.TONGDOK_FRAMED = (function () { try { return window.top !== window.self; } catch (e) { return true; } })();
+  if (window.TONGDOK_FRAMED) document.documentElement.style.display = 'none';
+</script>
+<script>
   // ───── 설정: 구글 시트 웹앱 주소 (.../exec 로 끝나는 주소) ─────
   window.WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbz6WMuDn_xIXEgOBgmrmsg--VuVhbqFtC6AkaaZfw6rOJj_1y2bYG-zceuAxAaSsEM3Yw/exec';
   // ───── 알림(OneSignal) App ID — 공개돼도 되는 값 ─────
@@ -207,6 +212,7 @@
 
 <script>
 (function () {
+  if (window.TONGDOK_FRAMED) return;
   var EXEC = window.WEBAPP_URL;
   var KEYS = ['leader', 'admin', 'g', 'view', 'd'];   // 웹앱으로 넘겨줄 주소 값
   var ROLE_KEY = 'tongdok_role';
