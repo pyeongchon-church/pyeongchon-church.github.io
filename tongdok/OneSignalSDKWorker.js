@@ -1,9 +1,9 @@
-// 평촌감리교회 매일통독 — 서비스 워커 (알림 + 첫 화면 저장)
+// 평촌감리교회 평촌 사랑방 — 서비스 워커 (알림 + 첫 화면 저장)
 // ① 알림: OneSignal 알림 기능을 불러옵니다. (알림을 켠 휴대폰에만 알림이 옵니다)
 importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js');
 
 // ② 첫 화면 저장: 껍데기 파일(첫 화면, 아이콘)만 저장. 통독 내용은 항상 구글 시트에서 새로 받아옵니다.
-const CACHE = 'tongdok-shell-v3';
+const CACHE = 'tongdok-shell-v4';
 const FILES = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 

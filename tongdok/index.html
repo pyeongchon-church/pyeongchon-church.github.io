@@ -3,18 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>평촌감리교회 매일통독</title>
-<meta name="description" content="평촌감리교회 매일 성경통독 — 오늘의 본문, 통독 영상, 통독 체크">
+<title>평촌 사랑방 · 평촌감리교회</title>
+<meta name="description" content="평촌감리교회 평촌 사랑방 — 매일 성경통독과 가정예배">
 <meta name="robots" content="noindex, nofollow">
 <meta name="googlebot" content="noindex, nofollow">
-<meta name="theme-color" content="#8a6d3b">
+<meta name="theme-color" content="#F8F5F0">
 <link rel="stylesheet" href="./fonts/pretendardvariable-dynamic-subset.css">
+<link rel="stylesheet" href="./fonts/maruburi-dynamic-subset.css">
 <link rel="manifest" href="manifest.webmanifest" id="manifestLink">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=3">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=3">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="매일통독">
+<meta name="apple-mobile-web-app-title" content="평촌 사랑방">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
   // 보안: 다른 사이트가 이 앱을 몰래 감싸서 띄우면(클릭재킹) 화면을 숨기고 동작하지 않아요
@@ -29,7 +30,7 @@
 </script>
 <style>
   html, body { word-break: keep-all; overflow-wrap: anywhere; }   /* 한글이 단어 중간에서 줄바꿈되지 않게 */
-  :root { --brown:#8a6d3b; --dark:#5c4520; --cream:#f6f1e7; --line:#e3d7c1; }
+  :root { --brown:#B54B30; --dark:#241C16; --cream:#F8F5F0; --line:#EAE3D8; }
   * { box-sizing:border-box; }
   html, body { margin:0; height:100%; background:var(--cream); color:#2b2418;
     font-family:"Pretendard Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
@@ -39,8 +40,8 @@
   /* 앱 화면 */
   /* 아이폰 위 상태바·아래 홈 막대 영역은 비워 두고(버튼이 가려지지 않게) 앱 색으로 채움 */
   #app { position:fixed; inset:0; box-sizing:border-box; padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
-    background:linear-gradient(#f6f2ea 50%, #fff 50%); }
-  #frame { width:100%; height:100%; border:0; display:block; background:#f6f2ea; }
+    background:#F8F5F0; }
+  #frame { width:100%; height:100%; border:0; display:block; background:#F8F5F0; }
   #loading { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
     gap:18px; background:var(--cream); z-index:5; transition:opacity .3s; }
   #loading img { width:96px; height:96px; border-radius:22px; box-shadow:0 6px 18px rgba(92,69,32,.25); }
@@ -56,7 +57,8 @@
   #install { max-width:520px; margin:0 auto; padding:calc(28px + env(safe-area-inset-top)) 20px 40px; }
   .head { text-align:center; }
   .head img { width:112px; height:112px; border-radius:26px; box-shadow:0 8px 22px rgba(92,69,32,.28); }
-  .head h1 { font-size:25px; margin:18px 0 6px; color:var(--dark); letter-spacing:-0.5px; }
+  .head h1 { font-family:"MaruBuri", serif; font-size:32px; font-weight:700; margin:20px 0 4px; color:var(--dark); letter-spacing:-0.3px; }
+  .church-chip { display:inline-block; margin:0 0 14px; padding:6px 14px; border-radius:16px; background:#F8E9E3; color:#A8432A; font-size:15px; font-weight:700; }
   .head p { font-size:17px; margin:0; color:#5e5240; line-height:1.55; }
   .badge { display:inline-block; margin-top:12px; padding:5px 12px; border-radius:20px; background:#efe3cb;
     color:var(--dark); font-size:15px; font-weight:700; }
@@ -104,8 +106,9 @@
 <!-- ① 설치 안내 -->
 <div id="install" hidden>
   <div class="head">
-    <img src="icons/icon-192.png" alt="매일통독 아이콘">
-    <h1>평촌감리교회 매일통독</h1>
+    <img src="icons/icon-192.png?v=3" alt="평촌 사랑방 아이콘">
+    <h1>평촌 사랑방</h1>
+    <div class="church-chip">✝ 평촌감리교회</div>
     <p>휴대폰 홈 화면에 추가해 두면<br>앱처럼 한 번에 열 수 있어요.</p>
     <span class="badge" id="roleBadge" hidden></span>
   </div>
@@ -174,7 +177,7 @@
 
   <!-- 설치 완료 -->
   <div class="card done" id="g-done" hidden>
-    ✅ 홈 화면에 추가되었어요!<br>이제 홈 화면의 <b>‘매일통독’</b> 아이콘을 눌러 열어 주세요.
+    ✅ 홈 화면에 추가되었어요!<br>이제 홈 화면의 <b>‘평촌 사랑방’</b> 아이콘을 눌러 열어 주세요.
   </div>
 
   <a href="#" class="skip" id="skipLink">설치하지 않고 바로 보기 ›</a>
@@ -295,9 +298,9 @@
 
   // 어두운 화면: 앱 위·아래 여백과 상태바 색도 맞춤
   function applyTheme(dark) {
-    $('app').style.background = dark ? 'linear-gradient(#16130f 50%, #1a1713 50%)' : '';
-    frame.style.background = dark ? '#16130f' : '';
-    var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', dark ? '#16130f' : '#8a6d3b');
+    $('app').style.background = dark ? '#17130F' : '';
+    frame.style.background = dark ? '#17130F' : '';
+    var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', dark ? '#17130F' : '#F8F5F0');
   }
   try { if (localStorage.getItem('tongdok_shell_dark') === '1') applyTheme(true); } catch (e) {}
 
@@ -475,12 +478,12 @@
   function openSheet() {
     $('sheetBg').hidden = false; renderSheet();
     if (!pushSupported()) {
-      msg(isIOS ? '아이폰은 iOS 16.4 이상에서, 홈 화면의 매일통독 아이콘으로 연 앱에서만 알림을 받을 수 있어요.'
+      msg(isIOS ? '아이폰은 iOS 16.4 이상에서, 홈 화면의 평촌 사랑방 아이콘으로 연 앱에서만 알림을 받을 수 있어요.'
                 : '이 휴대폰(인터넷 앱)에서는 알림을 지원하지 않아요. 크롬이나 삼성 인터넷으로 설치해 주세요.', true);
       return;
     }
-    if (isIOS && !standalone) { msg('홈 화면의 매일통독 아이콘으로 앱을 열어야 알림을 켤 수 있어요.', true); return; }
-    if (Notification.permission === 'denied') msg('휴대폰 설정에서 알림이 꺼져 있어요. 설정 → 알림 → 매일통독(또는 크롬)에서 허용해 주세요.', true);
+    if (isIOS && !standalone) { msg('홈 화면의 평촌 사랑방 아이콘으로 앱을 열어야 알림을 켤 수 있어요.', true); return; }
+    if (Notification.permission === 'denied') msg('휴대폰 설정에서 알림이 꺼져 있어요. 설정 → 알림 → 평촌 사랑방(또는 크롬)에서 허용해 주세요.', true);
     else msg('');   // 평소엔 비워 두고, 저장했을 때·문제가 있을 때만 안내
   }
   function setPush(turnOn) {
@@ -495,7 +498,7 @@
         if (turnOn && !(O.User.PushSubscription.optedIn || Notification.permission === 'granted')) {
           store(PKEY, null); renderSheet();
           return msg(Notification.permission === 'denied'
-            ? '알림이 허용되지 않았어요. 휴대폰 설정 → 알림 → 매일통독(또는 크롬)에서 허용한 뒤 다시 켜 주세요.'
+            ? '알림이 허용되지 않았어요. 휴대폰 설정 → 알림 → 평촌 사랑방(또는 크롬)에서 허용한 뒤 다시 켜 주세요.'
             : '알림 허용 창에서 ‘허용’을 눌러야 알림을 받을 수 있어요.', true);
         }
         store(PKEY, turnOn ? 'on' : null); renderSheet();
