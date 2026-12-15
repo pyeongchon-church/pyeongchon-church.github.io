@@ -478,21 +478,21 @@
   function postPush() { if (innerWin && innerOrigin) { try { innerWin.postMessage({ tongdokPush: pushState(), m: myMin() }, innerOrigin); } catch (e) {} } }
   function pushInit() {
     var on = load(PKEY) === 'on';
-    // 알림을 켠 휴대폰은 사흘에 한 번 OneSignal 연결 상태를 확인(구독 유지)
+    // 알림을 켠 휴대폰은 앱을 열 때마다 OneSignal을 불러 연결 상태를 확인해요.
+    // (휴대폰이 알림 등록을 잃어도 OneSignal이 자동으로 다시 등록해 줌 — 예전엔 사흘에 한 번이라 그동안 알림이 끊겼어요)
     var needTag = on && load(TKEY) !== String(myMin());   // 예전 방식으로 켠 휴대폰은 새 방식 태그로 한 번 바꿔 줌
-    var needCheck = on && load(VKEY) !== '1';              // 이번 고침 전에 켠 휴대폰은 한 번 '정말 등록됐는지' 확인
-    if (on && (needTag || needCheck || Date.now() - Number(load(LKEY) || 0) > 3 * 86400e3)) setTimeout(function () {
+    if (on) setTimeout(function () {
       loadOS(function (O) {
         if (!O) return;
-        waitSub(O, 3000).then(function (ok) {
+        waitSub(O, 5000).then(function (ok) {
           if (ok) { store(VKEY, '1'); if (needTag) saveTags(O, myMin()).catch(function () {}); return; }
-          // 켜진 줄 알았는데 등록이 안 된 휴대폰: 이미 허용돼 있으면 조용히 다시 등록, 아니면 '꺼짐'으로 되돌려 다시 켜게 안내
+          // 등록이 끊긴 휴대폰: 알림 허용이 그대로면 조용히 다시 등록하고 시각(태그)도 다시 저장.
+          // 다시 등록이 안 되면 다음에 앱을 열 때 또 시도해요. 허용을 거둔 경우에만 '꺼짐'으로 되돌려 다시 켜게 안내.
           if (Notification.permission === 'granted') {
-            Promise.resolve(O.User.PushSubscription.optIn()).then(function () { return waitSub(O, 8000); }).then(function (ok2) {
+            Promise.resolve(O.User.PushSubscription.optIn()).then(function () { return waitSub(O, 10000); }).then(function (ok2) {
               if (ok2) { store(VKEY, '1'); return saveTags(O, myMin()); }
-              store(PKEY, null); postPush();
-            }).catch(function () { store(PKEY, null); postPush(); });
-          } else { store(PKEY, null); postPush(); }
+            }).catch(function () {});
+          } else if (Notification.permission === 'denied') { store(PKEY, null); postPush(); }
         });
       });
     }, 4000);
@@ -535,7 +535,6 @@
         }
         if (turnOn) { store(VKEY, '1'); saveTags(O, myMin()).catch(function () {}); }
         store(PKEY, turnOn ? 'on' : null); renderSheet();
-        if (turnOn && 'serviceWorker' in navigator) navigator.serviceWorker.register('OneSignalSDKWorker.js', { scope: './' }).catch(function () {});
         msg(turnOn ? '알림을 켰어요. 매일 ' + timeLabel(myMin()) + '에 알려 드릴게요.' : '알림을 껐어요. 언제든 다시 켤 수 있어요.');
       }).catch(function () { msg('잠시 후 다시 눌러 주세요.', true); });
     });
@@ -560,10 +559,14 @@
   $('pushSw').onclick = function () { setPush(load(PKEY) !== 'on'); };
 
   // ── 시작 ──
-  // 서비스 워커: 알림을 켠 휴대폰만 알림용(OneSignalSDKWorker.js), 아니면 첫 화면 저장용(sw.js)
-  // → 알림을 켜기 전에는 OneSignal 쪽 파일을 전혀 불러오지 않아요.
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register(load(PKEY) === 'on' ? 'OneSignalSDKWorker.js' : 'sw.js', { scope: './' }).catch(function () {});
+  // 서비스 워커: 알림용 워커는 OneSignal이 직접 등록·관리해요. 같은 자리에 우리가 다른 워커를 덮어 등록하면
+  // 휴대폰의 알림 등록이 끊길 수 있어서, 알림이 꺼져 있고 OneSignal 워커도 없을 때만 첫 화면 저장용(sw.js)을 등록해요.
+  if ('serviceWorker' in navigator && load(PKEY) !== 'on') {
+    navigator.serviceWorker.getRegistration('./').then(function (reg) {
+      var w = reg && (reg.active || reg.waiting || reg.installing);
+      if (w && /OneSignalSDKWorker/.test(w.scriptURL)) return;
+      navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {});
+    }).catch(function () {});
   }
   if (standalone || here.get('open') === '1') window.openApp(); else guide();
 })();
