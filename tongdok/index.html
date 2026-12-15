@@ -99,6 +99,16 @@
   .thint { font-size:14px; color:#7a6c55; margin:2px 0 0; }
   #pushMsg { font-size:15px; color:#7a6c55; line-height:1.55; margin:10px 0 0; min-height:1em; }
   #pushMsg.warn { color:#b0472f; }
+  /* 알림 다시 연결 창 */
+  #reBg { position:fixed; inset:0; z-index:9; background:rgba(0,0,0,.5); display:flex; align-items:center; justify-content:center; padding:20px; }
+  #reBg[hidden] { display:none; }
+  #re { background:var(--cream); width:100%; max-width:440px; border-radius:20px; padding:24px 20px 20px; }
+  #re h2 { margin:0 0 8px; font-size:21px; color:var(--dark); }
+  #re p { margin:0 0 14px; font-size:16px; color:#5f5240; line-height:1.6; }
+  #re ol { margin:0 0 14px; padding-left:22px; font-size:16px; color:#5f5240; line-height:1.7; }
+  #reMsg { font-size:15px; line-height:1.55; min-height:1em; margin:10px 0 0 !important; }
+  #reMsg.warn { color:#b0472f; }
+  #reOff { display:block; margin:14px auto 0; background:none; border:0; font:inherit; font-size:15px; color:#7a6c55; text-decoration:underline; }
 </style>
 </head>
 <body>
@@ -204,6 +214,21 @@
     </div>
     <p id="pushMsg"></p>
     <button class="btn ghost" id="sheetClose" style="margin-top:14px">닫기</button>
+  </div>
+</div>
+<div id="reBg" hidden>
+  <div id="re" role="dialog" aria-modal="true" aria-labelledby="reT">
+    <h2 id="reT">🔔 알림 연결이 끊겼어요</h2>
+    <p id="reTxt">휴대폰에서 알림 연결이 풀려서 통독 알림이 오지 않고 있어요. 아래 버튼을 누르고, 알림 허용 창이 뜨면 <b>‘허용’</b>을 눌러 주세요.</p>
+    <ol id="reSteps" hidden>
+      <li>휴대폰 홈 화면의 <b>평촌 사랑방</b> 아이콘을 길게 눌러 <b>앱 정보(ⓘ)</b>를 열어요.</li>
+      <li><b>알림</b>을 눌러 <b>허용</b>으로 바꿔요.<br><small>(아이콘에 앱 정보가 없으면: 크롬 → 설정 → 사이트 설정 → 알림 → pyeongchon-church.github.io → 허용)</small></li>
+      <li>앱으로 돌아와 아래 버튼을 다시 눌러 주세요.</li>
+    </ol>
+    <button class="btn" id="reGo">다시 연결하기</button>
+    <p id="reMsg"></p>
+    <button class="btn ghost" id="reLater" style="margin-top:10px">나중에</button>
+    <button id="reOff">알림 그만 받기</button>
   </div>
 </div>
 <div id="loading" hidden><img src="icons/icon-192.png" alt=""><div class="spin"></div><p>오늘의 통독을 불러오고 있어요</p></div>
@@ -491,12 +516,60 @@
           if (Notification.permission === 'granted') {
             Promise.resolve(O.User.PushSubscription.optIn()).then(function () { return waitSub(O, 10000); }).then(function (ok2) {
               if (ok2) { store(VKEY, '1'); return saveTags(O, myMin()); }
-            }).catch(function () {});
-          } else { store(PKEY, null); postPush(); }   // 허용이 거둬졌거나 크롬이 자동으로 초기화한 경우: '꺼짐'으로 보여 다시 켜게
+              showReconnect();   // 조용한 재등록도 안 되면 다시 연결 창
+            }).catch(function () { showReconnect(); });
+          } else showReconnect();   // 허용이 풀렸거나(크롬 자동 초기화 포함) 막힌 경우: 다시 허용받는 창
         });
       });
     }, 4000);
   }
+  // ── 알림 다시 연결 창 ──
+  // 알림을 켜 두었는데 휴대폰의 알림 연결이 끊긴 경우에 띄워요. 허용 창은 사람이 버튼을 눌러야만 뜰 수 있어서 버튼으로 받아요.
+  function reMsg(t, warn) { var m = $('reMsg'); m.textContent = t || ''; m.className = warn ? 'warn' : ''; }
+  function reView() {
+    var denied = Notification.permission === 'denied';
+    $('reTxt').innerHTML = denied
+      ? '휴대폰 설정에서 이 앱의 알림이 막혀 있어서 통독 알림이 오지 않고 있어요. 아래 순서대로 알림을 허용해 주세요.'
+      : '휴대폰에서 알림 연결이 풀려서 통독 알림이 오지 않고 있어요. 아래 버튼을 누르고, 알림 허용 창이 뜨면 <b>‘허용’</b>을 눌러 주세요.';
+    $('reSteps').hidden = !denied;
+    $('reGo').textContent = denied ? '허용했어요 · 다시 연결하기' : '다시 연결하기';
+  }
+  var reShown = false;
+  function showReconnect() {
+    if (reShown || load(PKEY) !== 'on') return;
+    reShown = true; reView(); reMsg(''); $('sheetBg').hidden = true; $('reBg').hidden = false;
+  }
+  function reconnect() {
+    var btn = $('reGo'); btn.disabled = true; reMsg('연결하는 중…');
+    var done = function (ok) {
+      btn.disabled = false;
+      if (ok) { store(VKEY, '1'); store(PKEY, 'on'); renderSheet(); reMsg('다시 연결됐어요. 매일 ' + timeLabel(myMin()) + '에 알려 드릴게요.'); setTimeout(function () { $('reBg').hidden = true; }, 1800); return; }
+      reView();
+      reMsg(Notification.permission === 'denied' ? '아직 알림이 막혀 있어요. 위 순서대로 허용한 뒤 다시 눌러 주세요.'
+        : Notification.permission === 'granted' ? '허용은 됐는데 연결이 끝나지 않았어요. 앱을 완전히 닫았다가 다시 열어 주세요.' + (osErr ? ' (' + osErr + ')' : '')
+        : '알림 허용 창에서 ‘허용’을 눌러야 알림을 받을 수 있어요.', true);
+    };
+    // ① 버튼을 누른 그 순간에 허용 창을 띄워요 (나중에 띄우면 휴대폰이 막아요)
+    var ask = Notification.permission === 'default' ? Promise.resolve(Notification.requestPermission()) : Promise.resolve(Notification.permission);
+    ask.then(function (perm) {
+      if (perm !== 'granted') return done(false);
+      loadOS(function (O) {
+        if (!O) return done(false);
+        // ② OneSignal에 다시 등록 → ③ 그래도 안 되면 알림용 워커를 새로 깔고 한 번 더
+        Promise.resolve(O.User.PushSubscription.optIn()).then(function () { return waitSub(O, 10000); }).then(function (ok) {
+          if (ok) return saveTags(O, myMin()).then(function () { done(true); }, function () { done(true); });
+          return navigator.serviceWorker.getRegistrations().then(function (rs) {
+            return Promise.all(rs.filter(function (r) { return r.scope.indexOf(location.origin + SW_DIR) === 0; }).map(function (r) { return r.unregister(); }));
+          }).then(function () { return O.User.PushSubscription.optIn(); })
+            .then(function () { return waitSub(O, 15000); })
+            .then(function (ok2) { if (ok2) return saveTags(O, myMin()).then(function () { done(true); }, function () { done(true); }); done(false); });
+        }).catch(function () { done(false); });
+      });
+    }).catch(function () { done(false); });
+  }
+  $('reGo').onclick = reconnect;
+  $('reLater').onclick = function () { $('reBg').hidden = true; };   // 다음에 앱을 열 때 다시 물어요
+  $('reOff').onclick = function () { store(PKEY, null); renderSheet(); $('reBg').hidden = true; };
   function msg(t, warn) { var m = $('pushMsg'); m.textContent = t || ''; m.className = warn ? 'warn' : ''; }
   function renderSheet() {
     var on = load(PKEY) === 'on';
