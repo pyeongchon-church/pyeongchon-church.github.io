@@ -481,7 +481,7 @@
   function diag(i) {
     if (!i) return '';
     var o = function (b) { return b ? '○' : '×'; };
-    return '점검: 허용' + o(i.perm === 'granted') + ' 워커' + o(i.os) + ' 주소' + o(i.sub) + ' 등록' + o(i.tok && i.opt) + ' 번호' + o(i.id);
+    return '점검: 허용' + o(i.perm === 'granted') + ' 워커' + o(i.os) + ' 주소' + o(i.sub) + ' 등록' + o(i.tok && i.opt) + ' 번호' + o(i.id) + (subErr ? ' · 크롬: ' + subErr : '');
   }
   // 연결될 때까지 기다려요 (0.5초마다 확인, 최대 ms). 마지막 확인 결과를 돌려줘요.
   function waitLink(O, ms) {
@@ -496,6 +496,42 @@
     });
   }
   var lastInfo = null, linking = false;   // linking: 같은 휴대폰에서 등록을 두 번 겹쳐 하지 않게
+  // ── 실제 등록 ──
+  // 주의: OneSignal의 optIn()은 이미 알림이 허용된 휴대폰에서는 '받을래요' 표시만 바꾸고, 크롬에 '알림 받을 주소'를 만들지 않아요.
+  // (그 표시가 바뀔 때 환영 알림만 떠서 연결된 것처럼 보였지만, 실제 주소가 없어 통독 알림이 올 수 없었어요.)
+  // 그래서 이어서 Notifications.requestPermission()을 불러요. 이미 허용된 휴대폰이면 창은 뜨지 않고, 주소 만들기와 서버 등록만 해요.
+  var VAPID = 'BDxPNa5QEAQKlPv04xa9BfUJK-vK7R_phscA0WjZ7zRNyac-rkC8Ce8EMOXf2QIU5kI7AAds4QRUAXCQnxORTQE';   // OneSignal 공개 열쇠(크롬용) — 공개돼도 되는 값
+  var subErr = '';
+  function subscribeNow(O) {
+    var P = O.User.PushSubscription;
+    return Promise.resolve(P.optedIn ? null : P.optIn()).catch(function () {})
+      .then(function () { return O.Notifications.requestPermission(); }).catch(function () {});
+  }
+  function keyBytes(k) {
+    var b = atob((k + '==='.slice((k.length + 3) % 4)).replace(/-/g, '+').replace(/_/g, '/')), a = new Uint8Array(b.length);
+    for (var j = 0; j < b.length; j++) a[j] = b.charCodeAt(j);
+    return a;
+  }
+  // 그래도 주소가 없으면 크롬에 직접 만들어 보고(같은 OneSignal 열쇠), 안 되면 크롬이 알려 준 이유를 받아 둬요.
+  function directSub() {
+    return navigator.serviceWorker.getRegistration(SW_DIR).then(function (reg) {
+      if (!reg || !reg.pushManager) { subErr = '워커 없음'; return false; }
+      return reg.pushManager.getSubscription().then(function (ps) {
+        if (ps) return true;
+        return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(VAPID) }).then(function () { subErr = ''; return true; });
+      });
+    }).catch(function (e) { subErr = String((e && ((e.name || '') + ' ' + (e.message || ''))) || e).trim().slice(0, 120); return false; });
+  }
+  // 전체 순서: OneSignal로 등록 → 기다림 → (주소가 없으면) 크롬에 직접 만들고 OneSignal에 한 번 더 등록 → 기다림
+  function connect(O, ms) {
+    return subscribeNow(O).then(function () { return waitLink(O, ms); }).then(function (i) {
+      if (linked(i) || i.perm !== 'granted') return i;
+      return (i.sub ? Promise.resolve(true) : directSub()).then(function (ok) {
+        if (!ok) return i;
+        return subscribeNow(O).then(function () { return waitLink(O, ms); });
+      });
+    });
+  }
   function pushSupported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
   function loadOS(cb) {
     if (OS) return cb(OS);
@@ -544,7 +580,7 @@
           // 다시 등록이 안 되면 다음에 앱을 열 때 또 시도해요. 허용 상태가 아니면 '꺼짐'으로 되돌려 다시 켜게 안내.
           if (Notification.permission === 'granted' && !linking) {
             linking = true;
-            Promise.resolve(O.User.PushSubscription.optIn()).then(function () { return waitLink(O, 25000); }).then(function (i2) {
+            connect(O, 15000).then(function (i2) {
               linking = false; lastInfo = i2;
               if (linked(i2)) { store(VKEY, '1'); return saveTags(O, myMin()).then(function () { postPush(true); }, function () { postPush(true); }); }
               showReconnect();   // 조용한 재등록도 안 되면 다시 연결 창
@@ -594,7 +630,7 @@
         //    알림용 워커를 지우고 다시 까는 일은 하지 않아요 (방금 만든 연결까지 끊고, 환영 알림이 겹쳐 오던 원인).
         linkInfo(O).then(function (i0) {
           if (linked(i0)) return i0;
-          return Promise.resolve(O.User.PushSubscription.optIn()).then(function () { return waitLink(O, 30000); });
+          return connect(O, 15000);
         }).then(function (i) {
           if (!linked(i)) return done(false, i);
           return saveTags(O, myMin()).then(function () { done(true, i); }, function () { done(true, i); });
@@ -636,7 +672,7 @@
     loadOS(function (O) {
       if (!O) return msg('알림 서비스에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.' + (osErr ? ' (' + osErr + ')' : ''), true);
       var p = turnOn
-        ? Promise.resolve(O.User.PushSubscription.optIn()).then(function () { return waitLink(O, 30000); }).then(function (i) { lastInfo = i; return linked(i); })
+        ? connect(O, 15000).then(function (i) { lastInfo = i; return linked(i); })
         : O.User.PushSubscription.optOut();
       Promise.resolve(p).then(function (ok) {
         if (turnOn && !ok) {
