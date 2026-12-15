@@ -236,7 +236,16 @@
     var d = ev.data || {};
     if (d.galpiHello) { try { ev.source.postMessage({ galpiShell: true }, ev.origin); } catch (e) {} return; }
     if (d.galpiReady) { hideLoading(); return; }
+    if (d.galpiTheme) { applyTheme(d.galpiTheme === 'dark'); try { localStorage.setItem('galpi_shell_dark', d.galpiTheme === 'dark' ? '1' : ''); } catch (e) {} return; }
   });
+
+  // 어두운 화면: 앱 위·아래 여백과 상태바 색도 맞춤
+  function applyTheme(dark) {
+    $('app').style.background = dark ? '#0E0E16' : '';
+    frame.style.background = dark ? '#0E0E16' : '';
+    var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', dark ? '#0E0E16' : '#3935F5');
+  }
+  try { if (localStorage.getItem('galpi_shell_dark') === '1') applyTheme(true); } catch (e) {}
 
   // 다음 날 다시 열었을 때, 오래 쉬었다 돌아왔을 때 새로 불러오기
   document.addEventListener('visibilitychange', function () {
