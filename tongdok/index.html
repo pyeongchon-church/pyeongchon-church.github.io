@@ -461,27 +461,41 @@
       try { return O.User.removeTag('hour'); } catch (e) {}
     }).then(function () { store(TKEY, String(m)); });
   }
-  // 정말 알림 서비스에 등록됐는지: 허용만 된 게 아니라 OneSignal 구독 번호까지 생겨야 해요
-  function subscribed(O) { try { return !!(O && O.User.PushSubscription.optedIn && O.User.PushSubscription.id); } catch (e) { return false; } }
-  // 크롬에 실제 '알림 받을 주소'가 있는지 (OneSignal 표시만 믿지 않고 휴대폰에 직접 확인)
-  function realPush() {
-    if (!('serviceWorker' in navigator) || Notification.permission !== 'granted') return Promise.resolve(false);
+  // ── 알림 연결 확인 ──
+  // 휴대폰에서 직접 확인해요: ① 알림 허용 ② 알림용 워커(OneSignal) ③ 크롬의 실제 '알림 받을 주소' ④ OneSignal이 그 주소를 받았는지.
+  // OneSignal 서버 번호(id)는 등록 직후 몇 초~수십 초 늦게 생길 수 있어서 '연결됨' 판단에 쓰지 않아요.
+  // (예전엔 서버 번호까지 기다리다 시간이 넘으면 '끊김'으로 보고, 알림용 워커를 지우고 다시 깔아서
+  //  방금 만든 연결을 스스로 끊고 → 환영 알림이 두 번 오고 → 실패 문구가 뜨는 일이 반복됐어요.)
+  function linkInfo(O) {
+    var i = { perm: ('Notification' in window) ? Notification.permission : 'none', os: false, sub: false, tok: false, opt: false, id: false };
+    try { var P = O && O.User.PushSubscription; i.tok = !!(P && P.token); i.opt = !!(P && P.optedIn); i.id = !!(P && P.id); } catch (e) {}
+    if (!('serviceWorker' in navigator) || i.perm !== 'granted') return Promise.resolve(i);
     return navigator.serviceWorker.getRegistration(SW_DIR).then(function (reg) {
+      var w = reg && (reg.active || reg.waiting || reg.installing);
+      i.os = !!(w && /OneSignalSDKWorker/.test(w.scriptURL));
       return reg && reg.pushManager ? reg.pushManager.getSubscription() : null;
-    }).then(function (ps) { return !!ps; }).catch(function () { return false; });
+    }).then(function (ps) { i.sub = !!ps; return i; }).catch(function () { return i; });
   }
-  function waitSub(O, ms) {
+  function linked(i) { return !!(i && i.perm === 'granted' && i.os && i.sub && i.tok && i.opt); }
+  // 화면에 작게 보여 주는 점검 표시 (문제가 남으면 이 표시로 어디서 막혔는지 알 수 있어요)
+  function diag(i) {
+    if (!i) return '';
+    var o = function (b) { return b ? '○' : '×'; };
+    return '점검: 허용' + o(i.perm === 'granted') + ' 워커' + o(i.os) + ' 주소' + o(i.sub) + ' 등록' + o(i.tok && i.opt) + ' 번호' + o(i.id);
+  }
+  // 연결될 때까지 기다려요 (0.5초마다 확인, 최대 ms). 마지막 확인 결과를 돌려줘요.
+  function waitLink(O, ms) {
     return new Promise(function (res) {
       var t0 = Date.now();
       (function tick() {
-        (subscribed(O) ? realPush() : Promise.resolve(false)).then(function (ok) {
-          if (ok) return res(true);
-          if (Date.now() - t0 > ms) return res(false);
+        linkInfo(O).then(function (i) {
+          if (linked(i) || Date.now() - t0 > ms) return res(i);
           setTimeout(tick, 500);
         });
       })();
     });
   }
+  var lastInfo = null, linking = false;   // linking: 같은 휴대폰에서 등록을 두 번 겹쳐 하지 않게
   function pushSupported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
   function loadOS(cb) {
     if (OS) return cb(OS);
@@ -523,16 +537,19 @@
     if (on) setTimeout(function () {
       loadOS(function (O) {
         if (!O) return;
-        waitSub(O, 5000).then(function (ok) {
-          if (ok) { store(VKEY, '1'); if (needTag) saveTags(O, myMin()).catch(function () {}); return; }
+        waitLink(O, 8000).then(function (i0) {
+          lastInfo = i0;
+          if (linked(i0)) { store(VKEY, '1'); if (needTag) saveTags(O, myMin()).catch(function () {}); return; }
           // 등록이 끊긴 휴대폰: 알림 허용이 그대로면 조용히 다시 등록하고 시각(태그)도 다시 저장.
           // 다시 등록이 안 되면 다음에 앱을 열 때 또 시도해요. 허용 상태가 아니면 '꺼짐'으로 되돌려 다시 켜게 안내.
-          if (Notification.permission === 'granted') {
-            Promise.resolve(O.User.PushSubscription.optIn()).then(function () { return waitSub(O, 10000); }).then(function (ok2) {
-              if (ok2) { store(VKEY, '1'); return saveTags(O, myMin()).then(function () { postPush(true); }, function () { postPush(true); }); }
+          if (Notification.permission === 'granted' && !linking) {
+            linking = true;
+            Promise.resolve(O.User.PushSubscription.optIn()).then(function () { return waitLink(O, 25000); }).then(function (i2) {
+              linking = false; lastInfo = i2;
+              if (linked(i2)) { store(VKEY, '1'); return saveTags(O, myMin()).then(function () { postPush(true); }, function () { postPush(true); }); }
               showReconnect();   // 조용한 재등록도 안 되면 다시 연결 창
-            }).catch(function () { showReconnect(); });
-          } else showReconnect();   // 허용이 풀렸거나(크롬 자동 초기화 포함) 막힌 경우: 다시 허용받는 창
+            }).catch(function () { linking = false; showReconnect(); });
+          } else if (!linking) showReconnect();   // 허용이 풀렸거나(크롬 자동 초기화 포함) 막힌 경우: 다시 허용받는 창
         });
       });
     }, 4000);
@@ -554,13 +571,16 @@
     reShown = true; reView(); reMsg(''); $('sheetBg').hidden = true; $('reBg').hidden = false;
   }
   function reconnect() {
-    var btn = $('reGo'); btn.disabled = true; reMsg('연결하는 중…');
-    var done = function (ok) {
-      btn.disabled = false;
+    var btn = $('reGo');
+    if (btn.disabled) return;   // 두 번 눌러도 한 번만
+    btn.disabled = true; reMsg('연결하는 중… (최대 30초쯤 걸려요)');
+    var done = function (ok, info) {
+      btn.disabled = false; linking = false; if (info) lastInfo = info;
       if (ok) { store(VKEY, '1'); store(PKEY, 'on'); renderSheet(); postPush(true); reMsg('다시 연결됐어요. 매일 ' + timeLabel(myMin()) + '에 알려 드릴게요.'); setTimeout(function () { $('reBg').hidden = true; }, 1800); return; }
       reView();
+      var d = diag(lastInfo);
       reMsg(Notification.permission === 'denied' ? '아직 알림이 막혀 있어요. 위 순서대로 허용한 뒤 다시 눌러 주세요.'
-        : Notification.permission === 'granted' ? '허용은 됐는데 연결이 끝나지 않았어요. 앱을 완전히 닫았다가 다시 열어 주세요.' + (osErr ? ' (' + osErr + ')' : '')
+        : Notification.permission === 'granted' ? '허용은 됐는데 연결이 끝나지 않았어요. 인터넷을 확인하고 잠시 뒤 한 번 더 눌러 주세요.' + (d ? ' (' + d + ')' : '') + (osErr ? ' (' + osErr + ')' : '')
         : '알림 허용 창에서 ‘허용’을 눌러야 알림을 받을 수 있어요.', true);
     };
     // ① 버튼을 누른 그 순간에 허용 창을 띄워요 (나중에 띄우면 휴대폰이 막아요)
@@ -569,14 +589,15 @@
       if (perm !== 'granted') return done(false);
       loadOS(function (O) {
         if (!O) return done(false);
-        // ② OneSignal에 다시 등록 → ③ 그래도 안 되면 알림용 워커를 새로 깔고 한 번 더
-        Promise.resolve(O.User.PushSubscription.optIn()).then(function () { return waitSub(O, 10000); }).then(function (ok) {
-          if (ok) return saveTags(O, myMin()).then(function () { done(true); }, function () { done(true); });
-          return navigator.serviceWorker.getRegistrations().then(function (rs) {
-            return Promise.all(rs.filter(function (r) { return r.scope.indexOf(location.origin + SW_DIR) === 0; }).map(function (r) { return r.unregister(); }));
-          }).then(function () { return O.User.PushSubscription.optIn(); })
-            .then(function () { return waitSub(O, 15000); })
-            .then(function (ok2) { if (ok2) return saveTags(O, myMin()).then(function () { done(true); }, function () { done(true); }); done(false); });
+        linking = true;
+        // ② 이미 연결돼 있으면 그대로 끝. 아니면 OneSignal에 다시 등록하고 연결될 때까지 기다려요.
+        //    알림용 워커를 지우고 다시 까는 일은 하지 않아요 (방금 만든 연결까지 끊고, 환영 알림이 겹쳐 오던 원인).
+        linkInfo(O).then(function (i0) {
+          if (linked(i0)) return i0;
+          return Promise.resolve(O.User.PushSubscription.optIn()).then(function () { return waitLink(O, 30000); });
+        }).then(function (i) {
+          if (!linked(i)) return done(false, i);
+          return saveTags(O, myMin()).then(function () { done(true, i); }, function () { done(true, i); });
         }).catch(function () { done(false); });
       });
     }).catch(function () { done(false); });
@@ -605,7 +626,8 @@
     // 켜져 있다고 보이는데 실제 연결이 끊겼으면 바로 '다시 연결' 창
     if (load(PKEY) === 'on') loadOS(function (O) {
       if (!O) return;
-      waitSub(O, 3000).then(function (ok) { if (!ok && !$('sheetBg').hidden) { reShown = false; showReconnect(); } });
+      if (linking) return;
+      waitLink(O, 5000).then(function (i) { lastInfo = i; if (!linked(i) && !linking && !$('sheetBg').hidden) { reShown = false; showReconnect(); } });
     });
   }
   function setPush(turnOn) {
@@ -614,7 +636,7 @@
     loadOS(function (O) {
       if (!O) return msg('알림 서비스에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.' + (osErr ? ' (' + osErr + ')' : ''), true);
       var p = turnOn
-        ? Promise.resolve(O.User.PushSubscription.optIn()).then(function () { return waitSub(O, 10000); })
+        ? Promise.resolve(O.User.PushSubscription.optIn()).then(function () { return waitLink(O, 30000); }).then(function (i) { lastInfo = i; return linked(i); })
         : O.User.PushSubscription.optOut();
       Promise.resolve(p).then(function (ok) {
         if (turnOn && !ok) {
@@ -622,7 +644,7 @@
           return msg(Notification.permission === 'denied'
             ? '알림이 허용되지 않았어요. 휴대폰 설정 → 알림 → 평촌 사랑방(또는 크롬)에서 허용한 뒤 다시 켜 주세요.'
             : Notification.permission === 'granted'
-              ? '알림은 허용됐는데 알림 서비스 등록이 끝나지 않았어요. 앱을 완전히 닫았다가 다시 열고 한 번 더 켜 주세요.'
+              ? '알림은 허용됐는데 알림 서비스 등록이 끝나지 않았어요. 잠시 뒤 한 번 더 켜 주세요. (' + diag(lastInfo) + ')'
               : '알림 허용 창에서 ‘허용’을 눌러야 알림을 받을 수 있어요.', true);
         }
         store(PKEY, turnOn ? 'on' : null); renderSheet();
