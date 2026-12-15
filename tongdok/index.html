@@ -463,10 +463,23 @@
   }
   // 정말 알림 서비스에 등록됐는지: 허용만 된 게 아니라 OneSignal 구독 번호까지 생겨야 해요
   function subscribed(O) { try { return !!(O && O.User.PushSubscription.optedIn && O.User.PushSubscription.id); } catch (e) { return false; } }
+  // 크롬에 실제 '알림 받을 주소'가 있는지 (OneSignal 표시만 믿지 않고 휴대폰에 직접 확인)
+  function realPush() {
+    if (!('serviceWorker' in navigator) || Notification.permission !== 'granted') return Promise.resolve(false);
+    return navigator.serviceWorker.getRegistration(SW_DIR).then(function (reg) {
+      return reg && reg.pushManager ? reg.pushManager.getSubscription() : null;
+    }).then(function (ps) { return !!ps; }).catch(function () { return false; });
+  }
   function waitSub(O, ms) {
     return new Promise(function (res) {
       var t0 = Date.now();
-      (function tick() { if (subscribed(O)) return res(true); if (Date.now() - t0 > ms) return res(false); setTimeout(tick, 400); })();
+      (function tick() {
+        (subscribed(O) ? realPush() : Promise.resolve(false)).then(function (ok) {
+          if (ok) return res(true);
+          if (Date.now() - t0 > ms) return res(false);
+          setTimeout(tick, 500);
+        });
+      })();
     });
   }
   function pushSupported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
@@ -500,7 +513,8 @@
     if (!pushSupported() || (isIOS && !standalone) || (!standalone && !isAndroid)) return 'guide';
     return 'off';
   }
-  function postPush() { if (innerWin && innerOrigin) { try { innerWin.postMessage({ tongdokPush: pushState(), m: myMin() }, innerOrigin); } catch (e) {} } }
+  // re: 알림을 (다시) 연결했을 때 — 통독 화면이 오늘 시각을 서버에 다시 알려 오늘 알림도 예약되게
+  function postPush(re) { if (innerWin && innerOrigin) { try { innerWin.postMessage({ tongdokPush: pushState(), m: myMin(), re: re ? 1 : 0 }, innerOrigin); } catch (e) {} } }
   function pushInit() {
     var on = load(PKEY) === 'on';
     // 알림을 켠 휴대폰은 앱을 열 때마다 OneSignal을 불러 연결 상태를 확인해요.
@@ -515,7 +529,7 @@
           // 다시 등록이 안 되면 다음에 앱을 열 때 또 시도해요. 허용 상태가 아니면 '꺼짐'으로 되돌려 다시 켜게 안내.
           if (Notification.permission === 'granted') {
             Promise.resolve(O.User.PushSubscription.optIn()).then(function () { return waitSub(O, 10000); }).then(function (ok2) {
-              if (ok2) { store(VKEY, '1'); return saveTags(O, myMin()); }
+              if (ok2) { store(VKEY, '1'); return saveTags(O, myMin()).then(function () { postPush(true); }, function () { postPush(true); }); }
               showReconnect();   // 조용한 재등록도 안 되면 다시 연결 창
             }).catch(function () { showReconnect(); });
           } else showReconnect();   // 허용이 풀렸거나(크롬 자동 초기화 포함) 막힌 경우: 다시 허용받는 창
@@ -543,7 +557,7 @@
     var btn = $('reGo'); btn.disabled = true; reMsg('연결하는 중…');
     var done = function (ok) {
       btn.disabled = false;
-      if (ok) { store(VKEY, '1'); store(PKEY, 'on'); renderSheet(); reMsg('다시 연결됐어요. 매일 ' + timeLabel(myMin()) + '에 알려 드릴게요.'); setTimeout(function () { $('reBg').hidden = true; }, 1800); return; }
+      if (ok) { store(VKEY, '1'); store(PKEY, 'on'); renderSheet(); postPush(true); reMsg('다시 연결됐어요. 매일 ' + timeLabel(myMin()) + '에 알려 드릴게요.'); setTimeout(function () { $('reBg').hidden = true; }, 1800); return; }
       reView();
       reMsg(Notification.permission === 'denied' ? '아직 알림이 막혀 있어요. 위 순서대로 허용한 뒤 다시 눌러 주세요.'
         : Notification.permission === 'granted' ? '허용은 됐는데 연결이 끝나지 않았어요. 앱을 완전히 닫았다가 다시 열어 주세요.' + (osErr ? ' (' + osErr + ')' : '')
@@ -588,6 +602,11 @@
     if (isIOS && !standalone) { msg('홈 화면의 평촌 사랑방 아이콘으로 앱을 열어야 알림을 켤 수 있어요.', true); return; }
     if (Notification.permission === 'denied') msg('휴대폰 설정에서 알림이 꺼져 있어요. 설정 → 알림 → 평촌 사랑방(또는 크롬)에서 허용해 주세요.', true);
     else msg('');   // 평소엔 비워 두고, 저장했을 때·문제가 있을 때만 안내
+    // 켜져 있다고 보이는데 실제 연결이 끊겼으면 바로 '다시 연결' 창
+    if (load(PKEY) === 'on') loadOS(function (O) {
+      if (!O) return;
+      waitSub(O, 3000).then(function (ok) { if (!ok && !$('sheetBg').hidden) { reShown = false; showReconnect(); } });
+    });
   }
   function setPush(turnOn) {
     if (!pushSupported() || (isIOS && !standalone)) return openSheet();
@@ -606,8 +625,8 @@
               ? '알림은 허용됐는데 알림 서비스 등록이 끝나지 않았어요. 앱을 완전히 닫았다가 다시 열고 한 번 더 켜 주세요.'
               : '알림 허용 창에서 ‘허용’을 눌러야 알림을 받을 수 있어요.', true);
         }
-        if (turnOn) { store(VKEY, '1'); saveTags(O, myMin()).catch(function () {}); }
         store(PKEY, turnOn ? 'on' : null); renderSheet();
+        if (turnOn) { store(VKEY, '1'); saveTags(O, myMin()).then(function () { postPush(true); }, function () { postPush(true); }); }
         msg(turnOn ? '알림을 켰어요. 매일 ' + timeLabel(myMin()) + '에 알려 드릴게요.' : '알림을 껐어요. 언제든 다시 켤 수 있어요.');
       }).catch(function () { msg('잠시 후 다시 눌러 주세요.', true); });
     });
