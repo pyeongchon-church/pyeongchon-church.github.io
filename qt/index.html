@@ -49,6 +49,10 @@
   #offline { position:fixed; inset:0; z-index:6; background:var(--bg); display:flex; flex-direction:column;
     align-items:center; justify-content:center; padding:30px; text-align:center; gap:14px; }
   #offline p { font-size:18px; line-height:1.6; margin:0; }
+  #stuck { position:fixed; left:16px; right:16px; bottom:calc(20px + env(safe-area-inset-bottom)); z-index:7; background:#fff; color:var(--ink);
+    border:1px solid var(--line); border-radius:18px; padding:18px; text-align:center; box-shadow:0 8px 24px rgba(23,23,37,.18);
+    display:flex; flex-direction:column; align-items:center; gap:12px; }
+  #stuck p { font-size:17px; line-height:1.55; margin:0; }
 
   /* 설치 안내 화면 */
   #install { max-width:520px; margin:0 auto; padding:0 0 40px; }
@@ -166,9 +170,13 @@
 
 <!-- ② 앱 화면 -->
 <div id="app" hidden>
-  <iframe id="frame" title="갈피" allow="autoplay; fullscreen; encrypted-media; picture-in-picture; clipboard-write" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  <iframe id="frame" title="갈피" credentialless allow="autoplay; fullscreen; encrypted-media; picture-in-picture; clipboard-write" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
 </div>
 <div id="loading" hidden><img src="icons/icon-192.png?v=1" alt=""><div class="spin"></div><p>오늘의 갈피를 펴고 있어요</p></div>
+<div id="stuck" hidden>
+  <p><b>화면이 열리지 않나요?</b><br>잠시 뒤 다시 불러와 주세요.</p>
+  <button class="btn" style="max-width:260px" id="reloadBtn">다시 불러오기</button>
+</div>
 <div id="offline" hidden>
   <img src="icons/icon-192.png?v=1" alt="" style="width:80px;height:80px;border-radius:18px">
   <p>인터넷에 연결되어 있지 않아요.<br>와이파이나 데이터를 켠 뒤 다시 눌러 주세요.</p>
@@ -205,6 +213,24 @@
     }
     return false;
   }
+  // ── 저장값 보관 ──
+  // 갈피 화면은 구글 로그인 정보 없이(credentialless) 열려서, 그 안의 저장 공간은 앱을 닫으면 지워져요.
+  // 그래서 이름·로그인 표·글자 크기·쓰던 묵상 같은 값을 이 껍데기에 보관했다가, 다시 열 때 확인 신호와 함께 돌려줘요.
+  // 이 값은 이 휴대폰 안에만 있고, 우리 갈피 화면(위 fromOurApp으로 확인)하고만 주고받아요.
+  var STORE_KEY = 'galpi_store', STORE_MAX = 200000;
+  function readStore() {
+    try { var o = JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; } catch (e) { return {}; }
+  }
+  function saveItem(k, v) {
+    if (typeof k !== 'string' || !/^[\w:.\-]{1,60}$/.test(k) || typeof v !== 'string' || v.length > 20000) return;
+    var o = readStore();
+    if (v === '') delete o[k]; else o[k] = v;
+    var keys = Object.keys(o);
+    if (keys.length > 300) keys.filter(function (x) { return x.indexOf('draft.') === 0; }).sort().slice(0, keys.length - 300).forEach(function (x) { delete o[x]; });   // 오래된 임시 글부터 정리
+    try { var s = JSON.stringify(o); if (s.length <= STORE_MAX) localStorage.setItem(STORE_KEY, s); } catch (e) {}
+  }
+
+  var ready = false, stuckT = 0;
   function kstDay() { return new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); }
   function src() { return EXEC + '?app=1'; }
   function showLoading() { var l = $('loading'); l.hidden = false; l.style.opacity = '1'; }
@@ -212,8 +238,10 @@
 
   function load() {
     if (!navigator.onLine) { $('offline').hidden = false; return; }
-    $('offline').hidden = true;
+    $('offline').hidden = true; $('stuck').hidden = true;
     showLoading();
+    ready = false; clearTimeout(stuckT);
+    stuckT = setTimeout(function () { if (!ready && !$('app').hidden) { hideLoading(); $('stuck').hidden = false; } }, 15000);   // 15초 동안 갈피 화면 신호가 없으면 안내
     if (frame.getAttribute('src')) { try { frame.contentWindow.location.replace(src()); } catch (e) { frame.src = src(); } }
     else frame.src = src();
     loadedDay = kstDay();
@@ -225,6 +253,7 @@
     load();
   }
   $('retryBtn').addEventListener('click', openApp);
+  $('reloadBtn').addEventListener('click', load);
 
   frame.addEventListener('load', function () { setTimeout(hideLoading, 1500); });
   setTimeout(hideLoading, 15000);   // 혹시 느려도 15초 뒤엔 화면 보여주기
@@ -234,8 +263,9 @@
   window.addEventListener('message', function (ev) {
     if (!fromOurApp(ev)) return;
     var d = ev.data || {};
-    if (d.galpiHello) { try { ev.source.postMessage({ galpiShell: true }, ev.origin); } catch (e) {} return; }
-    if (d.galpiReady) { hideLoading(); return; }
+    if (d.galpiHello) { try { ev.source.postMessage({ galpiShell: true, store: readStore() }, ev.origin); } catch (e) {} return; }
+    if (d.galpiReady) { ready = true; clearTimeout(stuckT); $('stuck').hidden = true; hideLoading(); return; }
+    if (d.galpiSave && typeof d.galpiSave === 'object') { saveItem(d.galpiSave.k, d.galpiSave.v); return; }
     if (d.galpiTheme) { applyTheme(d.galpiTheme === 'dark'); try { localStorage.setItem('galpi_shell_dark', d.galpiTheme === 'dark' ? '1' : ''); } catch (e) {} return; }
   });
 
