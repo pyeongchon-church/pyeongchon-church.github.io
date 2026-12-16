@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>평촌 사랑방 · 평촌감리교회</title>
-<meta name="description" content="평촌감리교회 평촌 사랑방 — 매일 성경통독과 가정예배">
+<title>평촌감리교회 온집</title>
+<meta name="description" content="평촌감리교회 온집 — 매일 성경통독과 가정예배">
 <meta name="robots" content="noindex, nofollow">
 <meta name="googlebot" content="noindex, nofollow">
 <meta name="theme-color" content="#F5F3EE">
 <link rel="stylesheet" href="./fonts/pretendardvariable-dynamic-subset.css">
 <link rel="stylesheet" href="./fonts/maruburi-dynamic-subset.css">
 <link rel="manifest" href="manifest.webmanifest" id="manifestLink">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=6">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=6">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=7">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=7">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="평촌 사랑방">
+<meta name="apple-mobile-web-app-title" content="온집">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
   // 보안: 다른 사이트가 이 앱을 몰래 감싸서 띄우면(클릭재킹) 화면을 숨기고 동작하지 않아요
@@ -116,8 +116,8 @@
 <!-- ① 설치 안내 -->
 <div id="install" hidden>
   <div class="head">
-    <img src="icons/icon-192.png?v=6" alt="평촌 사랑방 아이콘">
-    <h1>평촌 사랑방</h1>
+    <img src="icons/icon-192.png?v=7" alt="온집 아이콘">
+    <h1>온집</h1>
     <div class="church-chip">✝ 평촌감리교회</div>
     <p>휴대폰 홈 화면에 추가해 두면<br>앱처럼 한 번에 열 수 있어요.</p>
     <span class="badge" id="roleBadge" hidden></span>
@@ -187,7 +187,7 @@
 
   <!-- 설치 완료 -->
   <div class="card done" id="g-done" hidden>
-    ✅ 홈 화면에 추가되었어요!<br>이제 홈 화면의 <b>‘평촌 사랑방’</b> 아이콘을 눌러 열어 주세요.
+    ✅ 홈 화면에 추가되었어요!<br>이제 홈 화면의 <b>‘온집’</b> 아이콘을 눌러 열어 주세요.
   </div>
 
   <a href="#" class="skip" id="skipLink">설치하지 않고 바로 보기 ›</a>
@@ -221,7 +221,7 @@
     <h2 id="reT">🔔 알림 연결이 끊겼어요</h2>
     <p id="reTxt">휴대폰에서 알림 연결이 풀려서 통독 알림이 오지 않고 있어요. 아래 버튼을 누르고, 알림 허용 창이 뜨면 <b>‘허용’</b>을 눌러 주세요.</p>
     <ol id="reSteps" hidden>
-      <li>휴대폰 홈 화면의 <b>평촌 사랑방</b> 아이콘을 길게 눌러 <b>앱 정보(ⓘ)</b>를 열어요.</li>
+      <li>휴대폰 홈 화면의 <b>온집</b> 아이콘을 길게 눌러 <b>앱 정보(ⓘ)</b>를 열어요.</li>
       <li><b>알림</b>을 눌러 <b>허용</b>으로 바꿔요.<br><small>(아이콘에 앱 정보가 없으면: 크롬 → 설정 → 사이트 설정 → 알림 → pyeongchon-church.github.io → 허용)</small></li>
       <li>앱으로 돌아와 아래 버튼을 다시 눌러 주세요.</li>
     </ol>
@@ -652,12 +652,12 @@
   function openSheet() {
     $('sheetBg').hidden = false; renderSheet();
     if (!pushSupported()) {
-      msg(isIOS ? '아이폰은 iOS 16.4 이상에서, 홈 화면의 평촌 사랑방 아이콘으로 연 앱에서만 알림을 받을 수 있어요.'
+      msg(isIOS ? '아이폰은 iOS 16.4 이상에서, 홈 화면의 온집 아이콘으로 연 앱에서만 알림을 받을 수 있어요.'
                 : '이 휴대폰(인터넷 앱)에서는 알림을 지원하지 않아요. 크롬이나 삼성 인터넷으로 설치해 주세요.', true);
       return;
     }
-    if (isIOS && !standalone) { msg('홈 화면의 평촌 사랑방 아이콘으로 앱을 열어야 알림을 켤 수 있어요.', true); return; }
-    if (Notification.permission === 'denied') msg('휴대폰 설정에서 알림이 꺼져 있어요. 설정 → 알림 → 평촌 사랑방(또는 크롬)에서 허용해 주세요.', true);
+    if (isIOS && !standalone) { msg('홈 화면의 온집 아이콘으로 앱을 열어야 알림을 켤 수 있어요.', true); return; }
+    if (Notification.permission === 'denied') msg('휴대폰 설정에서 알림이 꺼져 있어요. 설정 → 알림 → 온집(또는 크롬)에서 허용해 주세요.', true);
     else msg('');   // 평소엔 비워 두고, 저장했을 때·문제가 있을 때만 안내
     // 켜져 있다고 보이는데 실제 연결이 끊겼으면 바로 '다시 연결' 창
     if (load(PKEY) === 'on') loadOS(function (O) {
@@ -678,7 +678,7 @@
         if (turnOn && !ok) {
           store(PKEY, null); renderSheet();
           return msg(Notification.permission === 'denied'
-            ? '알림이 허용되지 않았어요. 휴대폰 설정 → 알림 → 평촌 사랑방(또는 크롬)에서 허용한 뒤 다시 켜 주세요.'
+            ? '알림이 허용되지 않았어요. 휴대폰 설정 → 알림 → 온집(또는 크롬)에서 허용한 뒤 다시 켜 주세요.'
             : Notification.permission === 'granted'
               ? '알림은 허용됐는데 알림 서비스 등록이 끝나지 않았어요. 잠시 뒤 한 번 더 켜 주세요. (' + diag(lastInfo) + ')'
               : '알림 허용 창에서 ‘허용’을 눌러야 알림을 받을 수 있어요.', true);
