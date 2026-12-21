@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>보폭 · 평촌감리교회 러닝 크루</title>
+<meta name="description" content="평촌감리교회 러닝 크루 앱 보폭">
+<meta name="robots" content="noindex, nofollow">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<!-- 보안: 이 껍데기는 자기 폴더의 파일과 구글 웹앱 화면만 불러올 수 있어요. 다른 곳의 스크립트·화면·전송은 브라우저가 막아요 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src https://script.google.com https://*.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#C2452D">
+<link rel="stylesheet" href="../tongdok/fonts/pretendardvariable-dynamic-subset.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=1">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="보폭">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>
+  // 보안: 다른 사이트가 이 앱을 몰래 감싸서 띄우면(클릭재킹) 화면을 숨기고 동작하지 않아요
+  window.BOPOK_FRAMED = (function () { try { return window.top !== window.self; } catch (e) { return true; } })();
+  if (window.BOPOK_FRAMED) document.documentElement.style.display = 'none';
+</script>
+<script>
+  // ───── 설정: 보폭 웹앱 주소 (.../exec 로 끝나는 주소) ─────
+  // 공개 저장소라 여기에는 웹앱 주소만 둬요. 시트 ID·비밀키·명단은 넣지 않아요.
+  window.WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyVsEmT8AE3eBTno71rab97cDvltr7bE9E3rkhD7P-sXWzdSUB07GJ8-6A073Imp2HoCQ/exec';
+</script>
+<style>
+  html, body { word-break: keep-all; overflow-wrap: anywhere; }
+  :root { --blue:#C2452D; --blue2:#A63822; --lime:#F6F2EA; --bg:#F6F2EA; --ink:#16233F; --sub:#5C6475; --line:#E6DFD2; --soft:#FBE9E4; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--ink);
+    font-family:"Pretendard Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    -webkit-text-size-adjust:100%; }
+  [hidden] { display:none !important; }
+
+  /* 앱 화면: 아이폰 위 상태바·아래 홈 막대 자리는 비워 두고 앱 바탕색으로 채움 */
+  #app { position:fixed; inset:0; padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom); background:var(--bg); }
+  #frame { width:100%; height:100%; border:0; display:block; background:var(--bg); }
+  #loading { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:20px; background:var(--blue); z-index:5; transition:opacity .3s; }
+  #loading img { width:104px; height:104px; border-radius:24px; box-shadow:0 10px 26px rgba(90,25,10,.3); }
+  #loading p { margin:0; font-size:17px; color:#fff; font-weight:600; }
+  .spin { width:28px; height:28px; border:3px solid rgba(255,255,255,.28); border-top-color:var(--lime); border-radius:50%;
+    animation:spin .9s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  #offline { position:fixed; inset:0; z-index:6; background:var(--bg); display:flex; flex-direction:column;
+    align-items:center; justify-content:center; padding:30px; text-align:center; gap:14px; }
+  #offline p { font-size:18px; line-height:1.6; margin:0; }
+  #stuck { position:fixed; left:16px; right:16px; bottom:calc(20px + env(safe-area-inset-bottom)); z-index:7; background:#fff; color:var(--ink);
+    border:1px solid var(--line); border-radius:18px; padding:18px; text-align:center; box-shadow:0 8px 24px rgba(23,23,37,.18);
+    display:flex; flex-direction:column; align-items:center; gap:12px; }
+  #stuck p { font-size:17px; line-height:1.55; margin:0; }
+
+  /* 설치 안내 화면 */
+  #install { max-width:520px; margin:0 auto; padding:0 0 40px; }
+  .hero { background:var(--blue); color:#fff; text-align:center; padding:calc(34px + env(safe-area-inset-top)) 20px 30px;
+    border-radius:0 0 28px 28px; }
+  .hero img { width:112px; height:112px; border-radius:26px; box-shadow:0 10px 26px rgba(90,25,10,.3); }
+  .hero h1 { font-size:34px; font-weight:800; margin:18px 0 6px; letter-spacing:-0.5px; }
+  .chip { display:inline-block; margin:0 0 14px; padding:6px 14px; border-radius:16px; background:var(--lime); color:var(--ink); font-size:15px; font-weight:700; }
+  .hero p { font-size:17px; margin:0; line-height:1.55; color:rgba(255,255,255,.9); }
+  .wrap { padding:0 20px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:18px; padding:20px 18px; margin-top:22px;
+    box-shadow:0 2px 8px rgba(23,23,37,.05); }
+  .card h2 { font-size:19px; margin:0 0 14px; color:var(--ink); }
+  ol.steps { list-style:none; padding:0; margin:0; counter-reset:s; }
+  ol.steps li { counter-increment:s; position:relative; padding:0 0 16px 46px; font-size:18px; line-height:1.55; }
+  ol.steps li:last-child { padding-bottom:0; }
+  ol.steps li::before { content:counter(s); position:absolute; left:0; top:-1px; width:32px; height:32px;
+    border-radius:50%; background:var(--blue); color:#fff; font-weight:700; font-size:17px;
+    display:flex; align-items:center; justify-content:center; }
+  ol.steps b { color:var(--ink); }
+  .ico { display:inline-flex; vertical-align:-6px; width:28px; height:28px; border:1px solid var(--line);
+    border-radius:7px; align-items:center; justify-content:center; background:var(--soft); margin:0 2px; }
+  .ico svg { width:18px; height:18px; }
+  .btn { display:block; width:100%; border:0; border-radius:14px; padding:17px 14px; font-size:19px; font-weight:700;
+    background:var(--blue); color:#fff; text-align:center; text-decoration:none; cursor:pointer; font-family:inherit; }
+  .btn:active { background:var(--blue2); }
+  .btn.ghost { background:transparent; color:var(--ink); border:1.5px solid var(--line); font-size:17px; padding:14px; }
+  .note { font-size:15px; color:var(--sub); line-height:1.55; margin:14px 0 0; }
+  .skip { display:block; text-align:center; margin-top:26px; font-size:17px; color:var(--sub); }
+  .done { text-align:center; font-size:18px; line-height:1.6; }
+</style>
+</head>
+<body>
+
+<!-- ① 설치 안내 -->
+<div id="install" hidden>
+  <div class="hero">
+    <img src="icons/icon-192.png?v=1" alt="보폭 아이콘">
+    <h1>보폭</h1>
+    <div class="chip">평촌감리교회 러닝 크루</div>
+    <p>휴대폰 홈 화면에 추가해 두면<br>앱처럼 한 번에 열 수 있어요.</p>
+  </div>
+  <div class="wrap">
+
+  <!-- 카카오톡 등 앱 안 브라우저 -->
+  <div class="card" id="g-inapp" hidden>
+    <h2>먼저 인터넷 앱으로 열어 주세요</h2>
+    <ol class="steps" id="inappSteps"></ol>
+    <p class="note">카카오톡 안에서는 홈 화면에 추가할 수 없어요.</p>
+  </div>
+
+  <!-- 안드로이드: 설치 버튼 -->
+  <div class="card" id="g-android-btn" hidden>
+    <h2>버튼 하나면 끝나요</h2>
+    <button class="btn" id="installBtn">📲 홈 화면에 추가하기</button>
+    <p class="note">버튼을 누른 뒤 나오는 창에서 <b>‘설치’</b> 또는 <b>‘추가’</b>를 눌러 주세요.</p>
+  </div>
+
+  <!-- 안드로이드: 크롬 수동 -->
+  <div class="card" id="g-android-chrome" hidden>
+    <h2>이렇게 추가해요 (크롬)</h2>
+    <ol class="steps">
+      <li>오른쪽 위 <span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span> 를 눌러요.</li>
+      <li><b>‘홈 화면에 추가’</b> 또는 <b>‘앱 설치’</b>를 눌러요.</li>
+      <li><b>‘설치’</b>(또는 ‘추가’)를 누르면 홈 화면에 아이콘이 생겨요.</li>
+    </ol>
+  </div>
+
+  <!-- 안드로이드: 삼성 인터넷 -->
+  <div class="card" id="g-samsung" hidden>
+    <h2>이렇게 추가해요 (삼성 인터넷)</h2>
+    <ol class="steps">
+      <li>아래쪽 <span class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="2" rx="1"/><rect x="4" y="11" width="16" height="2" rx="1"/><rect x="4" y="16" width="16" height="2" rx="1"/></svg></span> (메뉴)를 눌러요.</li>
+      <li><b>‘현재 페이지 추가’</b>를 누르고 <b>‘홈 화면’</b>을 골라요.</li>
+      <li><b>‘추가’</b>를 누르면 홈 화면에 아이콘이 생겨요.</li>
+    </ol>
+    <p class="note">주소창에 <b>⬇︎ 설치</b> 아이콘이 보이면 그걸 눌러도 돼요.</p>
+  </div>
+
+  <!-- 아이폰: 사파리 -->
+  <div class="card" id="g-ios" hidden>
+    <h2>이렇게 추가해요 (아이폰)</h2>
+    <ol class="steps">
+      <li>화면 아래(또는 위)의 공유 버튼 <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#C2452D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-8"/></svg></span> 을 눌러요.<br><span style="font-size:15px;color:var(--sub)">버튼이 안 보이면 화면을 살짝 위로 올리거나 주소창의 ··· 를 눌러요.</span></li>
+      <li>목록을 아래로 내려 <b>‘홈 화면에 추가’</b>를 눌러요.</li>
+      <li>오른쪽 위 <b>‘추가’</b>를 누르면 홈 화면에 아이콘이 생겨요.</li>
+    </ol>
+  </div>
+
+  <!-- 아이폰: 사파리 아닌 브라우저 -->
+  <div class="card" id="g-ios-other" hidden>
+    <h2>사파리로 열어 주세요</h2>
+    <ol class="steps">
+      <li>아래 버튼으로 주소를 복사해요.</li>
+      <li><b>사파리(Safari)</b>를 열고 주소창에 붙여 넣어요.</li>
+      <li>공유 버튼 → <b>‘홈 화면에 추가’</b>를 눌러요.</li>
+    </ol>
+    <button class="btn ghost" style="margin-top:16px" id="copyBtn">🔗 주소 복사하기</button>
+  </div>
+
+  <!-- 컴퓨터 등 -->
+  <div class="card" id="g-other" hidden>
+    <h2>휴대폰에서 열어 주세요</h2>
+    <p class="note" style="margin:0;font-size:17px">이 화면은 휴대폰 홈 화면에 추가하기 위한 안내예요. 휴대폰 카메라로 운영자에게 받은 QR 코드를 찍어 주세요.</p>
+  </div>
+
+  <!-- 설치 완료 -->
+  <div class="card done" id="g-done" hidden>
+    ✅ 홈 화면에 추가되었어요!<br>이제 홈 화면의 <b>‘보폭’</b> 아이콘을 눌러 열어 주세요.
+  </div>
+
+  <a href="#" class="skip" id="skipLink">설치하지 않고 바로 보기 ›</a>
+  </div>
+</div>
+
+<!-- ② 앱 화면 -->
+<div id="app" hidden>
+  <iframe id="frame" title="보폭" credentialless allow="autoplay; fullscreen; encrypted-media; picture-in-picture; clipboard-write" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+</div>
+<div id="loading" hidden><img src="icons/icon-192.png?v=1" alt=""><div class="spin"></div><p>트랙으로 나가는 중이에요</p></div>
+<div id="stuck" hidden>
+  <p><b>화면이 열리지 않나요?</b><br>잠시 뒤 다시 불러와 주세요.</p>
+  <button class="btn" style="max-width:260px" id="reloadBtn">다시 불러오기</button>
+</div>
+<div id="offline" hidden>
+  <img src="icons/icon-192.png?v=1" alt="" style="width:80px;height:80px;border-radius:18px">
+  <p>인터넷에 연결되어 있지 않아요.<br>와이파이나 데이터를 켠 뒤 다시 눌러 주세요.</p>
+  <button class="btn" style="max-width:260px" id="retryBtn">다시 시도</button>
+</div>
+
+<script>
+(function () {
+  if (window.BOPOK_FRAMED) return;
+  var EXEC = window.WEBAPP_URL;
+  var ua = navigator.userAgent || '';
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isAndroid = /Android/i.test(ua);
+  var isKakao = /KAKAOTALK/i.test(ua);
+  var isInApp = isKakao || /NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|BAND\/|DaumApps|everytimeApp|; wv\)/i.test(ua);
+  var isSamsung = /SamsungBrowser/i.test(ua);
+  var isIOSSafari = isIOS && /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|Whale|NAVER|KAKAOTALK/i.test(ua);
+  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  var $ = function (id) { return document.getElementById(id); };
+  var here = new URLSearchParams(location.search);
+
+  // ── 앱 화면 ──
+  // 껍데기는 웹앱 주소에 app=1 만 붙여 열어요. 이름·번호 같은 개인 정보는 주소로 넘기지 않아요.
+  var frame = $('frame'), loadedDay = '', hiddenAt = 0;
+
+  // 보안: 우리 보폭 화면(iframe 안의 구글 웹앱)이 보낸 신호만 받기
+  function fromOurApp(ev) {
+    var o = String(ev.origin || '');
+    if (o !== 'https://script.google.com' && !/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(o)) return false;
+    var w = ev.source;
+    for (var i = 0; w && i < 5; i++) {   // 구글 웹앱은 iframe 안에 한두 겹 더 들어 있어서 위로 올라가며 확인
+      if (w === frame.contentWindow) return true;
+      try { if (w === w.parent) break; w = w.parent; } catch (e) { return false; }
+    }
+    return false;
+  }
+  // ── 저장값 보관 ──
+  // 보폭 화면은 구글 로그인 정보 없이(credentialless) 열려서, 그 안의 저장 공간은 앱을 닫으면 지워져요.
+  // 그래서 이름·로그인 표·글자 크기·쓰던 묵상 같은 값을 이 껍데기에 보관했다가, 다시 열 때 확인 신호와 함께 돌려줘요.
+  // 이 값은 이 휴대폰 안에만 있고, 우리 보폭 화면(위 fromOurApp으로 확인)하고만 주고받아요.
+  var STORE_KEY = 'bopok_store', STORE_MAX = 200000;
+  function readStore() {
+    try { var o = JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; } catch (e) { return {}; }
+  }
+  function saveItem(k, v) {
+    if (typeof k !== 'string' || !/^[\w:.\-]{1,60}$/.test(k) || typeof v !== 'string' || v.length > 20000) return;
+    var o = readStore();
+    if (v === '') delete o[k]; else o[k] = v;
+    var keys = Object.keys(o);
+    if (keys.length > 300) keys.filter(function (x) { return x.indexOf('draft.') === 0; }).sort().slice(0, keys.length - 300).forEach(function (x) { delete o[x]; });   // 오래된 임시 글부터 정리
+    try { var s = JSON.stringify(o); if (s.length <= STORE_MAX) localStorage.setItem(STORE_KEY, s); } catch (e) {}
+  }
+
+  var ready = false, stuckT = 0;
+  function kstDay() { return new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); }
+  function src() { return EXEC + '?app=1'; }
+  function showLoading() { var l = $('loading'); l.hidden = false; l.style.opacity = '1'; }
+  function hideLoading() { var l = $('loading'); l.style.opacity = '0'; setTimeout(function () { l.hidden = true; }, 300); }
+
+  function load() {
+    if (!navigator.onLine) { $('offline').hidden = false; return; }
+    $('offline').hidden = true; $('stuck').hidden = true;
+    showLoading();
+    ready = false; clearTimeout(stuckT);
+    stuckT = setTimeout(function () { if (!ready && !$('app').hidden) { hideLoading(); $('stuck').hidden = false; } }, 15000);   // 15초 동안 보폭 화면 신호가 없으면 안내
+    if (frame.getAttribute('src')) { try { frame.contentWindow.location.replace(src()); } catch (e) { frame.src = src(); } }
+    else frame.src = src();
+    loadedDay = kstDay();
+  }
+
+  function openApp() {
+    $('install').hidden = true; $('app').hidden = false;
+    if (here.toString()) history.replaceState(null, '', location.pathname);   // 주소창에 남은 값 정리
+    load();
+  }
+  $('retryBtn').addEventListener('click', openApp);
+  $('reloadBtn').addEventListener('click', load);
+
+  frame.addEventListener('load', function () { setTimeout(hideLoading, 1500); });
+  setTimeout(hideLoading, 15000);   // 혹시 느려도 15초 뒤엔 화면 보여주기
+
+  // 보폭 화면과의 확인 신호: 보폭 화면이 "껍데기 맞나요?"(bopokHello)를 보내면
+  // 같은 창에만 "맞아요"(bopokShell)로 답해요. 이 답을 받아야 보폭 화면이 동작해요(클릭재킹 방지).
+  window.addEventListener('message', function (ev) {
+    if (!fromOurApp(ev)) return;
+    var d = ev.data || {};
+    if (d.bopokHello) { try { ev.source.postMessage({ bopokShell: true, store: readStore() }, ev.origin); } catch (e) {} return; }
+    if (d.bopokReady) { ready = true; clearTimeout(stuckT); $('stuck').hidden = true; hideLoading(); return; }
+    if (d.bopokSave && typeof d.bopokSave === 'object') { saveItem(d.bopokSave.k, d.bopokSave.v); return; }
+    if (d.bopokTheme) { applyTheme(d.bopokTheme === 'dark'); try { localStorage.setItem('bopok_shell_dark', d.bopokTheme === 'dark' ? '1' : ''); } catch (e) {} return; }
+  });
+
+  // 어두운 화면: 앱 위·아래 여백과 상태바 색도 맞춤
+  function applyTheme(dark) {
+    $('app').style.background = dark ? '#0E0E16' : '';
+    frame.style.background = dark ? '#0E0E16' : '';
+    var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', dark ? '#0E0E16' : '#C2452D');
+  }
+  try { if (localStorage.getItem('bopok_shell_dark') === '1') applyTheme(true); } catch (e) {}
+
+  // 다음 날 다시 열었을 때, 오래 쉬었다 돌아왔을 때 새로 불러오기
+  document.addEventListener('visibilitychange', function () {
+    if ($('app').hidden) return;
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    var away = hiddenAt ? Date.now() - hiddenAt : 0;
+    if ((loadedDay && loadedDay !== kstDay()) || away > 30 * 60e3) load();
+  });
+  window.addEventListener('online', function () { if (!$('offline').hidden) openApp(); });
+
+  // ── 설치 안내 화면 ──
+  function show(id) { $(id).hidden = false; }
+  $('copyBtn').addEventListener('click', function () {
+    var btn = this, link = location.origin + location.pathname;
+    function ok() { btn.textContent = '✅ 복사했어요'; }
+    if (navigator.clipboard) navigator.clipboard.writeText(link).then(ok, function () { prompt('주소를 길게 눌러 복사하세요', link); });
+    else prompt('주소를 길게 눌러 복사하세요', link);
+  });
+
+  function guide() {
+    $('install').hidden = false;
+    if (isInApp) {
+      var s = $('inappSteps');
+      if (isKakao) {
+        // 카카오톡이면 바로 바깥 브라우저로 넘기기
+        location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.origin + location.pathname);
+        s.innerHTML = isIOS
+          ? '<li>오른쪽 아래 <b>···</b> 또는 <span class="ico">⤴︎</span> 를 눌러요.</li><li><b>‘Safari로 열기’</b> 또는 <b>‘다른 브라우저로 열기’</b>를 눌러요.</li><li>열린 화면에서 다시 안내를 따라 주세요.</li>'
+          : '<li>화면 위나 아래의 <b>⋮</b> 를 눌러요.</li><li><b>‘다른 브라우저로 열기’</b>를 눌러요.</li><li>열린 화면에서 다시 안내를 따라 주세요.</li>';
+      } else {
+        s.innerHTML = '<li>화면의 <b>⋮</b> 또는 <b>···</b> 메뉴를 눌러요.</li><li><b>‘다른 브라우저로 열기’</b>(아이폰은 ‘Safari로 열기’)를 눌러요.</li><li>열린 화면에서 다시 안내를 따라 주세요.</li>';
+      }
+      show('g-inapp');
+    } else if (isIOS) {
+      show(isIOSSafari ? 'g-ios' : 'g-ios-other');
+    } else if (isAndroid) {
+      show(isSamsung ? 'g-samsung' : 'g-android-chrome');
+    } else {
+      show('g-other');
+    }
+  }
+
+  var deferred = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); deferred = e;
+    if ($('install').hidden || isInApp) return;
+    $('g-android-btn').hidden = false;
+    $('g-android-chrome').hidden = true; $('g-samsung').hidden = true;
+  });
+  $('installBtn').addEventListener('click', function () {
+    if (!deferred) return;
+    deferred.prompt();
+    deferred.userChoice.then(function (c) {
+      if (c && c.outcome === 'accepted') { $('g-android-btn').hidden = true; $('g-done').hidden = false; }
+      deferred = null;
+    });
+  });
+  window.addEventListener('appinstalled', function () {
+    $('g-android-btn').hidden = true; $('g-android-chrome').hidden = true; $('g-samsung').hidden = true;
+    $('g-done').hidden = false;
+  });
+  $('skipLink').addEventListener('click', function (e) { e.preventDefault(); openApp(); });
+
+  // ── 시작 ──
+  // 첫 화면(껍데기)만 저장해 두는 서비스 워커. 알림 기능은 없어요.
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {});
+  if (standalone || here.get('open') === '1') openApp(); else guide();
+})();
+</script>
+</body>
+</html>
