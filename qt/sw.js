@@ -1,7 +1,7 @@
 // 갈피(새벽이슬 청년부 신약 QT) — 앱 껍데기용 서비스 워커
 // 껍데기 파일(첫 화면, 아이콘)만 저장해 두고, QT 내용은 항상 구글 웹앱에서 새로 받아옵니다.
 // 저장 이름은 'galpi-shell-'로 시작해요. 같은 사이트의 통독 앱(tongdok-shell-) 저장본은 건드리지 않아요.
-const CACHE = 'galpi-shell-v2';
+const CACHE = 'galpi-shell-v3';
 const FILES = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 

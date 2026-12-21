@@ -8,6 +8,8 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="googlebot" content="noindex, nofollow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<!-- 보안: 이 껍데기는 자기 폴더의 파일과 구글 웹앱 화면만 불러올 수 있어요. 다른 곳의 스크립트·화면·전송은 브라우저가 막아요 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src https://script.google.com https://*.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#3935F5">
 <link rel="stylesheet" href="../tongdok/fonts/pretendardvariable-dynamic-subset.css">
 <link rel="manifest" href="manifest.webmanifest">
