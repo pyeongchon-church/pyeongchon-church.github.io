@@ -8,6 +8,8 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="googlebot" content="noindex, nofollow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<!-- 보안: 이 껍데기는 자기 폴더의 파일, 구글 웹앱 화면, 알림 서비스(OneSignal)만 불러올 수 있어요. 다른 곳의 스크립트·화면·전송은 브라우저가 막아요 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.onesignal.com https://onesignal.com https://api.onesignal.com; style-src 'self' 'unsafe-inline' https://cdn.onesignal.com https://onesignal.com; img-src 'self' data: https://*.onesignal.com; font-src 'self'; connect-src 'self' https://onesignal.com https://*.onesignal.com; manifest-src 'self'; worker-src 'self'; frame-src https://script.google.com https://*.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#F5F3EE">
 <link rel="stylesheet" href="./fonts/pretendardvariable-dynamic-subset.css">
 <link rel="stylesheet" href="./fonts/maruburi-dynamic-subset.css">
@@ -81,7 +83,7 @@
   .btn:active { background:var(--dark); }
   .btn.ghost { background:transparent; color:var(--dark); border:1.5px solid var(--line); font-size:17px; padding:14px; }
   .note { font-size:15px; color:#7a6c55; line-height:1.55; margin:14px 0 0; }
-  .skip { display:block; text-align:center; margin-top:26px; font-size:17px; color:#7a6c55; }
+  .skip { display:flex; align-items:center; justify-content:center; min-height:44px; margin-top:14px; font-size:17px; color:#7a6c55; }
   .done { text-align:center; font-size:18px; line-height:1.6; }
 
   /* 알림 설정 */
@@ -244,7 +246,7 @@
   if (window.TONGDOK_FRAMED) return;
   var EXEC = window.WEBAPP_URL;
   var KEYS = ['leader', 'admin', 'g', 'view', 'd'];   // 웹앱으로 넘겨줄 주소 값
-  var ROLE_KEY = 'tongdok_role';
+  var ROLE_KEY = 'tongdok_role', G_KEY = 'tongdok_g';   // G_KEY: 속회별 QR로 들어온 속회 이름 (이 휴대폰 안에만)
   var ua = navigator.userAgent || '';
   var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var isAndroid = /Android/i.test(ua);
@@ -259,14 +261,15 @@
 
   // ── 주소 값 읽기: 속장/관리자 링크는 기억해 두기 ──
   var here = new URLSearchParams(location.search);
-  if (here.get('reset') === '1') store(ROLE_KEY, null);
+  if (here.get('reset') === '1') { store(ROLE_KEY, null); store(G_KEY, null); }
+  if (here.get('g')) store(G_KEY, here.get('g').slice(0, 30));
   var role = null;
   if (here.get('leader')) role = 'leader=' + encodeURIComponent(here.get('leader'));
   else if (here.get('admin')) role = 'admin=' + encodeURIComponent(here.get('admin'));
   if (role) store(ROLE_KEY, role); else role = load(ROLE_KEY);
 
-  // 아이폰은 속장/관리자 주소 그대로 홈 화면에 저장되게 (manifest 시작 주소가 덮어쓰지 않도록)
-  if (isIOS && (here.get('leader') || here.get('admin'))) {
+  // 아이폰은 속장/관리자/속회별 QR 주소 그대로 홈 화면에 저장되게 (manifest 시작 주소가 덮어쓰지 않도록)
+  if (isIOS && (here.get('leader') || here.get('admin') || here.get('g'))) {
     var ml = $('manifestLink'); if (ml) ml.parentNode.removeChild(ml);
   }
 
@@ -276,6 +279,7 @@
     if (!p.get('leader') && !p.get('admin') && role) {
       new URLSearchParams(role).forEach(function (v, k) { p.set(k, v); });
     }
+    if (!p.get('g') && !p.get('leader') && !p.get('admin') && load(G_KEY)) p.set('g', load(G_KEY));
     return p;
   }
 
