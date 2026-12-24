@@ -298,6 +298,22 @@
     }
     return false;
   }
+  // ── 저장값 보관 (아이폰 로그인 유지) ──
+  // 아이폰은 끼워 넣은 통독 화면의 저장값을 앱을 끌 때 지워요. 그래서 로그인 표·이름·글자 크기·메모를 이 껍데기에 보관했다가 다시 열 때 돌려줘요.
+  // 이 휴대폰 안에만 있고, 우리 통독 화면(위 fromOurApp으로 확인)하고만 주고받아요. 교회 암호는 받지도 보관하지도 않아요.
+  var KEEP_KEY = 'tongdok_store', KEEP_MAX = 600000;
+  function readKeep() {
+    try { var o = JSON.parse(load(KEEP_KEY) || '{}'); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; } catch (e) { return {}; }
+  }
+  function saveKeep(n) {
+    if (!n || typeof n !== 'object') return;
+    var o = readKeep(), ks = Object.keys(n).slice(0, 30);
+    ks.forEach(function (k) {
+      if (!/^tongdok_[a-z_]{1,30}$/.test(k) || k === 'tongdok_pw' || typeof n[k] !== 'string' || n[k].length > 300000) return;
+      if (n[k] === '') delete o[k]; else o[k] = n[k];
+    });
+    var s = JSON.stringify(o); if (s.length <= KEEP_MAX) store(KEEP_KEY, s);
+  }
   function kstDay() { return new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); }
   function srcFor(p) { var q = new URLSearchParams(p); q.set('app', '1'); return EXEC + '?' + q.toString(); }
   function showLoading() { var l = $('loading'); l.hidden = false; l.style.opacity = '1'; }
@@ -344,6 +360,8 @@
     if (!fromOurApp(ev)) return;
     var d = ev.data || {};
     if (d.tongdokReady) { innerWin = ev.source; innerOrigin = ev.origin; postPush(); holding = !!d.hold; if (!holding) hideLoading(); else setTimeout(function () { if (holding) { holding = false; hideLoading(); } }, 12000); return; }
+    if (d.tongdokHello) { try { ev.source.postMessage({ tongdokStore: readKeep() }, ev.origin); } catch (e) {} return; }
+    if (d.tongdokSave) { saveKeep(d.tongdokSave); return; }
     if (d.tongdokShown) { holding = false; hideLoading(); return; }
     if (d.tongdokOpenPush) { openSheet(); return; }
     if (d.tongdokTheme) { applyTheme(d.tongdokTheme === 'dark'); try { localStorage.setItem('tongdok_shell_dark', d.tongdokTheme === 'dark' ? '1' : ''); } catch (e) {} return; }
