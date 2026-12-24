@@ -88,7 +88,8 @@
 
   /* 알림 설정 */
   #sheetBg { position:fixed; inset:0; z-index:8; background:rgba(0,0,0,.45); display:flex; align-items:flex-end; justify-content:center; }
-  #sheet { background:var(--cream); width:100%; max-width:520px; border-radius:20px 20px 0 0; padding:22px 20px calc(24px + env(safe-area-inset-bottom)); }
+  #sheet { background:var(--cream); width:100%; max-width:520px; border-radius:20px 20px 0 0; padding:22px 20px calc(24px + env(safe-area-inset-bottom));
+    max-height:100%; overflow-y:auto; -webkit-overflow-scrolling:touch; }   /* 화면이 낮거나 글자가 커도 스위치까지 올려 볼 수 있게 */
   #sheet h2 { margin:0 0 4px; font-size:21px; color:var(--dark); }
   #sheet .sub { margin:0 0 16px; font-size:15px; color:#7a6c55; line-height:1.5; }
   .row { display:flex; align-items:center; justify-content:space-between; background:#fff; border:1px solid var(--line);
@@ -102,10 +103,13 @@
   .thint { font-size:14px; color:#7a6c55; margin:2px 0 0; }
   #pushMsg { font-size:15px; color:#7a6c55; line-height:1.55; margin:10px 0 0; min-height:1em; }
   #pushMsg.warn { color:#b0472f; }
+  #pushRow { cursor:pointer; }
+  #pushSteps { margin:10px 0 0; padding:14px 14px 14px 34px; background:#fff; border:1px solid var(--line); border-radius:14px; font-size:16px; color:#5f5240; line-height:1.6; }
+  #pushSteps li + li { margin-top:8px; }
   /* 알림 다시 연결 창 */
   #reBg { position:fixed; inset:0; z-index:9; background:rgba(0,0,0,.5); display:flex; align-items:center; justify-content:center; padding:20px; }
   #reBg[hidden] { display:none; }
-  #re { background:var(--cream); width:100%; max-width:440px; border-radius:20px; padding:24px 20px 20px; }
+  #re { background:var(--cream); width:100%; max-width:440px; max-height:100%; overflow-y:auto; border-radius:20px; padding:24px 20px 20px; }
   #re h2 { margin:0 0 8px; font-size:21px; color:var(--dark); }
   #re p { margin:0 0 14px; font-size:16px; color:#5f5240; line-height:1.6; }
   #re ol { margin:0 0 14px; padding-left:22px; font-size:16px; color:#5f5240; line-height:1.7; }
@@ -204,8 +208,10 @@
   <div id="sheet" role="dialog" aria-label="알림 설정">
     <h2>🔔 통독 알림 설정</h2>
     <p class="sub">정한 시간에 그날 통독 범위를 알려 드려요.</p>
-    <div class="row"><span>매일 통독 알림</span><button class="sw" id="pushSw" aria-label="알림 켜기/끄기"></button></div>
-    <div id="hourBox">
+    <div class="row" id="pushRow"><span>매일 통독 알림</span><button class="sw" id="pushSw" aria-label="알림 켜기/끄기"></button></div>
+    <p id="pushMsg" role="status"></p>
+    <ol id="pushSteps" hidden></ol>
+    <div id="hourBox" style="margin-top:14px">
       <div style="font-size:16px;color:var(--dark);font-weight:700;margin:4px 0 2px">받을 시간 <span style="font-weight:400;color:#7a6c55;font-size:15px">(10분 단위)</span></div>
       <div class="tbox">
         <select id="pushAp" aria-label="오전 오후"><option value="0">오전</option><option value="1">오후</option></select>
@@ -215,7 +221,6 @@
       <button class="btn" id="pushTimeSave" style="margin-top:8px">이 시간으로 저장</button>
       <p class="thint">고른 뒤 ‘이 시간으로 저장’을 눌러 주세요.</p>
     </div>
-    <p id="pushMsg"></p>
     <button class="btn ghost" id="sheetClose" style="margin-top:14px">닫기</button>
   </div>
 </div>
@@ -223,11 +228,7 @@
   <div id="re" role="dialog" aria-modal="true" aria-labelledby="reT">
     <h2 id="reT">🔔 알림 연결이 끊겼어요</h2>
     <p id="reTxt">휴대폰에서 알림 연결이 풀려서 통독 알림이 오지 않고 있어요. 아래 버튼을 누르고, 알림 허용 창이 뜨면 <b>‘허용’</b>을 눌러 주세요.</p>
-    <ol id="reSteps" hidden>
-      <li>휴대폰 홈 화면의 <b>온집</b> 아이콘을 길게 눌러 <b>앱 정보(ⓘ)</b>를 열어요.</li>
-      <li><b>알림</b>을 눌러 <b>허용</b>으로 바꿔요.<br><small>(아이콘에 앱 정보가 없으면: 크롬 → 설정 → 사이트 설정 → 알림 → pyeongchon-church.github.io → 허용)</small></li>
-      <li>앱으로 돌아와 아래 버튼을 다시 눌러 주세요.</li>
-    </ol>
+    <ol id="reSteps" hidden></ol>
     <button class="btn" id="reGo">다시 연결하기</button>
     <p id="reMsg"></p>
     <button class="btn ghost" id="reLater" style="margin-top:10px">나중에</button>
@@ -249,7 +250,8 @@
   var ROLE_KEY = 'tongdok_role', G_KEY = 'tongdok_g';   // G_KEY: 속회별 QR로 들어온 속회 이름 (이 휴대폰 안에만)
   var ua = navigator.userAgent || '';
   var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  var isAndroid = /Android/i.test(ua);
+  // 갤럭시 폴드(펼친 화면)·태블릿은 'PC 화면'으로 열려 자기를 리눅스 컴퓨터라고 소개해요. 손가락으로 누르는 리눅스면 안드로이드로 봐요
+  var isAndroid = /Android/i.test(ua) || (/X11; Linux/i.test(ua) && navigator.maxTouchPoints > 0);
   var isKakao = /KAKAOTALK/i.test(ua);
   var isInApp = isKakao || /NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|BAND\/|DaumApps|everytimeApp|; wv\)/i.test(ua);
   var isSamsung = /SamsungBrowser/i.test(ua);
@@ -538,14 +540,24 @@
     });
   }
   function pushSupported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+  // 20초 안에 준비되지 않으면 기다리던 곳에 null 을 돌려줘요 (예전엔 끝없이 기다려 '기능이 안 되는' 것처럼 보였어요).
+  // 늦게라도 준비되면 OS 에 담겨 다음에 누를 때 바로 이어져요.
+  var osState = '';   // '' 아직 · 'load' 불러오는 중 · 'fail' 준비 실패(앱을 다시 열어야 함)
+  function osDone(O) { var w = osWait; osWait = []; w.forEach(function (f) { f(O); }); }
   function loadOS(cb) {
     if (OS) return cb(OS);
+    if (osState === 'fail') return cb(null);
     osWait.push(cb);
-    if (osWait.length > 1) return;
+    setTimeout(function () {
+      var i = osWait.indexOf(cb); if (i < 0) return;
+      osWait.splice(i, 1); osErr = '응답이 늦어요'; cb(null);
+    }, 20000);
+    if (osState === 'load') return;
+    osState = 'load'; osErr = '';
     window.OneSignalDeferred = window.OneSignalDeferred || [];
     var s = document.createElement('script');
     s.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js'; s.defer = true;
-    s.onerror = function () { var w = osWait; osWait = []; w.forEach(function (f) { f(null); }); };
+    s.onerror = function () { osState = ''; osErr = '알림 프로그램이 막혔어요'; window.OneSignalDeferred = []; osDone(null); };   // 다시 누르면 새로 불러와요
     document.head.appendChild(s);
     window.OneSignalDeferred.push(function (O) {
       return O.init({
@@ -553,11 +565,11 @@
         serviceWorkerPath: SW_DIR.slice(1) + 'OneSignalSDKWorker.js',
         serviceWorkerParam: { scope: SW_DIR }
       }).then(function () {
-        OS = O; osErr = ''; store(LKEY, String(Date.now()));
-        var w = osWait; osWait = []; w.forEach(function (f) { f(O); });
+        OS = O; osErr = ''; osState = 'ok'; store(LKEY, String(Date.now()));
+        osDone(O);
       }).catch(function (e) {
-        osErr = String((e && e.message) || e || '').slice(0, 160);   // 원인 확인용 (화면에 작게 보여 줌)
-        var w = osWait; osWait = []; w.forEach(function (f) { f(null); });
+        osState = 'fail'; osErr = String((e && e.message) || e || '').slice(0, 160);   // 원인 확인용 (화면에 작게 보여 줌)
+        osDone(null);
       });
     });
   }
@@ -597,12 +609,23 @@
   }
   // ── 알림 다시 연결 창 ──
   // 알림을 켜 두었는데 휴대폰의 알림 연결이 끊긴 경우에 띄워요. 허용 창은 사람이 버튼을 눌러야만 뜰 수 있어서 버튼으로 받아요.
+  // 알림이 막힌 휴대폰에서 푸는 순서 (쓰는 인터넷 앱에 맞춰서). 막힌 상태에서는 앱이 허용 창을 띄울 수 없어요
+  function stepsHtml(last) {
+    if (isIOS) return '<li>아이폰 <b>설정 → 알림 → 온집</b>을 열어요.</li><li><b>알림 허용</b>을 켜요.</li><li>' + last + '</li>';
+    var app = isSamsung ? '삼성 인터넷' : '크롬';
+    return '<li>홈 화면의 <b>온집</b> 아이콘을 길게 눌러 <b>앱 정보(ⓘ) → 알림</b>을 <b>허용</b>으로 바꿔요.</li>'
+      + '<li>휴대폰 <b>설정 → 애플리케이션 → ' + app + ' → 알림</b>도 <b>허용</b>인지 봐요.</li>'
+      + (isSamsung ? '<li>삼성 인터넷의 <b>메뉴(≡) → 설정 → 사이트 및 다운로드 → 사이트 알림</b>을 열고, 오른쪽 위 <b>⋮ → 허용 또는 차단된 사이트</b>에서 <b>pyeongchon-church.github.io</b>를 허용으로 바꿔요.</li>'
+        : '<li>크롬의 <b>⋮ → 설정 → 사이트 설정 → 알림</b>에서 <b>pyeongchon-church.github.io</b>를 허용으로 바꿔요.</li>')
+      + '<li>' + last + '</li>';
+  }
   function reMsg(t, warn) { var m = $('reMsg'); m.textContent = t || ''; m.className = warn ? 'warn' : ''; }
   function reView() {
     var denied = Notification.permission === 'denied';
     $('reTxt').innerHTML = denied
       ? '휴대폰 설정에서 이 앱의 알림이 막혀 있어서 통독 알림이 오지 않고 있어요. 아래 순서대로 알림을 허용해 주세요.'
       : '휴대폰에서 알림 연결이 풀려서 통독 알림이 오지 않고 있어요. 아래 버튼을 누르고, 알림 허용 창이 뜨면 <b>‘허용’</b>을 눌러 주세요.';
+    if (denied) $('reSteps').innerHTML = stepsHtml('앱으로 돌아와 아래 버튼을 다시 눌러 주세요.');
     $('reSteps').hidden = !denied;
     $('reGo').textContent = denied ? '허용했어요 · 다시 연결하기' : '다시 연결하기';
   }
@@ -646,7 +669,15 @@
   $('reGo').onclick = reconnect;
   $('reLater').onclick = function () { $('reBg').hidden = true; };   // 다음에 앱을 열 때 다시 물어요
   $('reOff').onclick = function () { store(PKEY, null); renderSheet(); $('reBg').hidden = true; };
-  function msg(t, warn) { var m = $('pushMsg'); m.textContent = t || ''; m.className = warn ? 'warn' : ''; }
+  function msg(t, warn, steps) {
+    var m = $('pushMsg'), ol = $('pushSteps'); m.textContent = t || ''; m.className = warn ? 'warn' : '';
+    if (steps) ol.innerHTML = stepsHtml('이 화면으로 돌아와 위 스위치를 다시 눌러 주세요.');
+    ol.hidden = !steps;
+    if (t && warn) try { m.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+  }
+  var BLOCKED = '이 휴대폰에서 온집 알림이 막혀 있어요. 막혀 있으면 허용 창이 뜨지 않아요. 아래 순서대로 풀어 주세요.';
+  // 어디서 막혔는지 알 수 있는 짧은 표시 (화면을 찍어 보내면 원인을 알 수 있어요. 개인정보는 없음)
+  function why() { return ' (' + (isSamsung ? '삼성' : isIOS ? '아이폰' : '크롬') + (standalone ? '·앱' : '·브라우저') + ' · ' + ({ granted: '허용됨', denied: '막힘' }[Notification.permission] || '허용 전') + (osErr ? ' · ' + osErr : '') + ')'; }
   function renderSheet() {
     var on = load(PKEY) === 'on';
     $('pushSw').className = 'sw' + (on ? ' on' : '');
@@ -662,7 +693,7 @@
       return;
     }
     if (isIOS && !standalone) { msg('홈 화면의 온집 아이콘으로 앱을 열어야 알림을 켤 수 있어요.', true); return; }
-    if (Notification.permission === 'denied') msg('휴대폰 설정에서 알림이 꺼져 있어요. 설정 → 알림 → 온집(또는 크롬)에서 허용해 주세요.', true);
+    if (Notification.permission === 'denied') msg(BLOCKED + why(), true, true);
     else msg('');   // 평소엔 비워 두고, 저장했을 때·문제가 있을 때만 안내
     // 켜져 있다고 보이는데 실제 연결이 끊겼으면 바로 '다시 연결' 창
     if (load(PKEY) === 'on') loadOS(function (O) {
@@ -671,33 +702,55 @@
       waitLink(O, 5000).then(function (i) { lastInfo = i; if (!linked(i) && !linking && !$('sheetBg').hidden) { reShown = false; showReconnect(); } });
     });
   }
+  var pushBusy = 0;   // 처리 중에 또 눌러도 한 번만
   function setPush(turnOn) {
     if (!pushSupported() || (isIOS && !standalone)) return openSheet();
-    msg('잠시만 기다려 주세요…');
-    loadOS(function (O) {
-      if (!O) return msg('알림 서비스에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.' + (osErr ? ' (' + osErr + ')' : ''), true);
-      var p = turnOn
-        ? connect(O, 15000).then(function (i) { lastInfo = i; return linked(i); })
-        : O.User.PushSubscription.optOut();
-      Promise.resolve(p).then(function (ok) {
-        if (turnOn && !ok) {
-          store(PKEY, null); renderSheet();
-          return msg(Notification.permission === 'denied'
-            ? '알림이 허용되지 않았어요. 휴대폰 설정 → 알림 → 온집(또는 크롬)에서 허용한 뒤 다시 켜 주세요.'
-            : Notification.permission === 'granted'
-              ? '알림은 허용됐는데 알림 서비스 등록이 끝나지 않았어요. 잠시 뒤 한 번 더 켜 주세요. (' + diag(lastInfo) + ')'
-              : '알림 허용 창에서 ‘허용’을 눌러야 알림을 받을 수 있어요.', true);
+    if (pushBusy) return;
+    if (turnOn && Notification.permission === 'denied') return msg(BLOCKED + why(), true, true);   // 막혀 있으면 기다리지 않고 바로 안내
+    var job = pushBusy = Date.now();
+    var end = function () { if (pushBusy === job) pushBusy = 0; };
+    // ① 허용 창은 누른 그 순간에 띄워요 (알림 프로그램을 불러온 뒤에 띄우면 늦어서 휴대폰이 막을 수 있어요)
+    var ask = Promise.resolve(Notification.permission), tip = 0;
+    if (turnOn && Notification.permission === 'default') {
+      msg('알림 허용 창이 뜨면 ‘허용’을 눌러 주세요.');
+      tip = setTimeout(function () { end(); msg('허용 창이 보이지 않으면 휴대폰이 알림을 막고 있을 수 있어요. 아래 순서대로 확인해 주세요.' + why(), true, true); }, 8000);
+      ask = Promise.resolve(Notification.requestPermission()).catch(function () {}).then(function () { return Notification.permission; });
+    } else msg('잠시만 기다려 주세요…');
+    ask.then(function (perm) {
+      clearTimeout(tip); pushBusy = job;   // 늦게라도 허용을 누르면 이어서 진행
+      if (turnOn && perm !== 'granted') {
+        end();
+        return perm === 'denied' ? msg(BLOCKED + why(), true, true)
+          : msg('알림 허용 창에서 ‘허용’을 눌러야 알림을 받을 수 있어요. 스위치를 다시 눌러 주세요.' + why(), true);
+      }
+      if (turnOn) msg('연결하는 중이에요… (최대 30초쯤 걸려요)');
+      loadOS(function (O) {
+        if (!O) {
+          end();
+          return msg((osState === 'fail' ? '알림 서비스를 준비하지 못했어요. 앱을 완전히 닫았다가 다시 열어 주세요.'
+            : '알림 서비스에 연결하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요. 광고 차단 앱을 쓰시면 잠시 꺼 주세요.') + why(), true);
         }
-        store(PKEY, turnOn ? 'on' : null); renderSheet();
-        if (turnOn) { store(VKEY, '1'); saveTags(O, myMin()).then(function () { postPush(true); }, function () { postPush(true); }); }
-        msg(turnOn ? '알림을 켰어요. 매일 ' + timeLabel(myMin()) + '에 알려 드릴게요.' : '알림을 껐어요. 언제든 다시 켤 수 있어요.');
-      }).catch(function () { msg('잠시 후 다시 눌러 주세요.', true); });
+        var p = turnOn
+          ? connect(O, 15000).then(function (i) { lastInfo = i; return linked(i); })
+          : O.User.PushSubscription.optOut();
+        Promise.resolve(p).then(function (ok) {
+          end();
+          if (turnOn && !ok) {
+            store(PKEY, null); renderSheet();
+            return Notification.permission === 'denied' ? msg(BLOCKED + why(), true, true)
+              : msg('알림은 허용됐는데 알림 서비스 등록이 끝나지 않았어요. 잠시 뒤 한 번 더 켜 주세요. (' + diag(lastInfo) + ')' + why(), true);
+          }
+          store(PKEY, turnOn ? 'on' : null); renderSheet();
+          if (turnOn) { store(VKEY, '1'); saveTags(O, myMin()).then(function () { postPush(true); }, function () { postPush(true); }); }
+          msg(turnOn ? '알림을 켰어요. 매일 ' + timeLabel(myMin()) + '에 알려 드릴게요.' : '알림을 껐어요. 언제든 다시 켤 수 있어요.');
+        }).catch(function () { end(); msg('잠시 후 다시 눌러 주세요.' + why(), true); });
+      });
     });
   }
   function setTime() {
     var m = fromSelects();
     if (m == null) return msg('시간을 다시 골라 주세요.', true);
-    if (load(PKEY) !== 'on') { store(MKEY, String(m)); renderSheet(); return msg('알림을 켜면 매일 ' + timeLabel(m) + '에 알려 드릴게요.'); }
+    if (load(PKEY) !== 'on') { store(MKEY, String(m)); renderSheet(); return msg('시간은 저장했어요. 아직 알림이 꺼져 있으니 위 스위치를 눌러 켜 주세요.', true); }
     msg('저장하는 중…'); $('pushTimeSave').disabled = true;
     loadOS(function (O) {
       if (!O) { $('pushTimeSave').disabled = false; return msg('알림 서비스에 연결하지 못했어요. 다시 눌러 주세요.' + (osErr ? ' (' + osErr + ')' : ''), true); }
@@ -711,7 +764,11 @@
   $('pushTimeSave').onclick = setTime;
   $('sheetClose').onclick = function () { $('sheetBg').hidden = true; };
   $('sheetBg').onclick = function (e) { if (e.target === $('sheetBg')) $('sheetBg').hidden = true; };
-  $('pushSw').onclick = function () { setPush(load(PKEY) !== 'on'); };
+  $('pushRow').onclick = function () { setPush(load(PKEY) !== 'on'); };   // 작은 스위치뿐 아니라 줄 전체를 눌러도 돼요
+  // 설정에서 알림을 풀고 돌아오면 '막혀 있어요' 안내를 바로 지워요
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && !$('sheetBg').hidden && !$('pushSteps').hidden && pushSupported() && Notification.permission !== 'denied') msg('이제 위 스위치를 눌러 알림을 켜 주세요.');
+  });
 
   // ── 시작 ──
   // 서비스 워커: 알림용 워커는 OneSignal이 직접 등록·관리해요. 같은 자리에 우리가 다른 워커를 덮어 등록하면
