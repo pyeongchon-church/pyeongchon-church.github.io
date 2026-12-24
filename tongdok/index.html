@@ -52,9 +52,10 @@
   .spin { width:28px; height:28px; border:3px solid var(--line); border-top-color:var(--brown); border-radius:50%;
     animation:spin 0.9s linear infinite; }
   @keyframes spin { to { transform:rotate(360deg); } }
-  #offline { position:fixed; inset:0; z-index:6; background:var(--cream); display:flex; flex-direction:column;
+  #offline, #stuck { position:fixed; inset:0; z-index:6; background:var(--cream); display:flex; flex-direction:column;
     align-items:center; justify-content:center; padding:30px; text-align:center; gap:14px; }
-  #offline p { font-size:18px; line-height:1.6; margin:0; }
+  #offline p, #stuck p { font-size:18px; line-height:1.6; margin:0; }
+  #stuck p.more { font-size:16px; color:#5e5240; max-width:320px; }
 
   /* 설치 안내 화면 */
   #install { max-width:520px; margin:0 auto; padding:calc(28px + env(safe-area-inset-top)) 20px 40px; }
@@ -202,7 +203,8 @@
 
 <!-- ② 앱 화면 -->
 <div id="app" hidden>
-  <iframe id="frame" title="오늘의 통독" allow="autoplay; fullscreen; encrypted-media; picture-in-picture; clipboard-write" allowfullscreen></iframe>
+  <!-- credentialless: 구글 로그인 정보 없이 열어요. 휴대폰에 구글 계정이 여러 개면 구글이 주소를 다른 계정용으로 바꿔 '파일을 열 수 없습니다'가 나올 수 있어서요 -->
+  <iframe id="frame" title="오늘의 통독" credentialless allow="autoplay; fullscreen; encrypted-media; picture-in-picture; clipboard-write" allowfullscreen></iframe>
 </div>
 <div id="sheetBg" hidden>
   <div id="sheet" role="dialog" aria-label="알림 설정">
@@ -235,7 +237,13 @@
     <button id="reOff">알림 그만 받기</button>
   </div>
 </div>
-<div id="loading" hidden><img src="icons/icon-192.png" alt=""><div class="spin"></div><p>오늘의 통독을 불러오고 있어요</p></div>
+<div id="loading" hidden><img src="icons/icon-192.png" alt=""><div class="spin"></div><p id="loadT" role="status">오늘의 통독을 불러오고 있어요</p></div>
+<div id="stuck" hidden role="alert">
+  <img src="icons/icon-192.png" alt="" style="width:80px;height:80px;border-radius:18px">
+  <p><b>화면을 불러오지 못했어요</b><br>인터넷이 느리거나 구글이 잠깐 바쁠 때 그래요.</p>
+  <button class="btn" style="max-width:260px" id="reloadBtn">다시 불러오기</button>
+  <p class="more" id="stuckMore" hidden>계속 안 되면 와이파이를 껐다 켜 보시고, 그래도 안 되면 이 화면을 찍어 담당 교역자에게 보내 주세요.</p>
+</div>
 <div id="offline" hidden>
   <img src="icons/icon-192.png" alt="" style="width:80px;height:80px;border-radius:18px">
   <p>인터넷에 연결되어 있지 않아요.<br>와이파이나 데이터를 켠 뒤 다시 눌러 주세요.</p>
@@ -248,6 +256,7 @@
   var EXEC = window.WEBAPP_URL;
   var KEYS = ['leader', 'admin', 'g', 'view', 'd'];   // 웹앱으로 넘겨줄 주소 값
   var ROLE_KEY = 'tongdok_role', G_KEY = 'tongdok_g';   // G_KEY: 속회별 QR로 들어온 속회 이름 (이 휴대폰 안에만)
+  var BAD_KEY = 'tongdok_oldlead', ADM_KEY = 'tongdok_adm';   // BAD_KEY: 이제 쓰지 않는 속장 링크 / ADM_KEY: 교역자 화면을 연 적이 있는 휴대폰
   var ua = navigator.userAgent || '';
   var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   // 갤럭시 폴드(펼친 화면)·태블릿은 'PC 화면'으로 열려 자기를 리눅스 컴퓨터라고 소개해요. 손가락으로 누르는 리눅스면 안드로이드로 봐요
@@ -261,14 +270,18 @@
   function store(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
   function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 
-  // ── 주소 값 읽기: 속장/관리자 링크는 기억해 두기 ──
+  // ── 주소 값 읽기: 속장 링크는 기억해 두기 ──
   var here = new URLSearchParams(location.search);
-  if (here.get('reset') === '1') { store(ROLE_KEY, null); store(G_KEY, null); }
+  if (here.get('reset') === '1') { store(ROLE_KEY, null); store(G_KEY, null); store(BAD_KEY, null); store(ADM_KEY, null); }
   if (here.get('g')) store(G_KEY, here.get('g').slice(0, 30));
+  // 아이폰 홈 화면 아이콘에는 만들 때의 링크가 그대로 들어 있어요. 이제 쓰지 않는 속장 링크면 건너뛰고 성도 화면을 바로 열어요
+  if (isIOS && standalone && here.get('leader') && load(BAD_KEY) === here.get('leader')) here.delete('leader');
+  // 교역자 링크는 기억하지 않아요 (한 번 열면 늘 교역자 로그인만 나오던 것). 앱은 언제나 통독 화면으로 열고, 교역자 화면은 '설정' 맨 아래에서 열어요
+  if (here.get('admin')) { store(ADM_KEY, '1'); if (isIOS && standalone) here.delete('admin'); }
   var role = null;
-  if (here.get('leader')) role = 'leader=' + encodeURIComponent(here.get('leader'));
-  else if (here.get('admin')) role = 'admin=' + encodeURIComponent(here.get('admin'));
-  if (role) store(ROLE_KEY, role); else role = load(ROLE_KEY);
+  if (here.get('leader')) { role = 'leader=' + encodeURIComponent(here.get('leader')); store(ROLE_KEY, role); store(BAD_KEY, null); }
+  else role = load(ROLE_KEY);
+  if (role && role.indexOf('admin=') === 0) { store(ADM_KEY, '1'); store(ROLE_KEY, null); role = null; }   // 예전에 기억해 둔 교역자 링크 정리
 
   // 아이폰은 속장/관리자/속회별 QR 주소 그대로 홈 화면에 저장되게 (manifest 시작 주소가 덮어쓰지 않도록)
   if (isIOS && (here.get('leader') || here.get('admin') || here.get('g'))) {
@@ -298,8 +311,9 @@
     }
     return false;
   }
-  // ── 저장값 보관 (아이폰 로그인 유지) ──
-  // 아이폰은 끼워 넣은 통독 화면의 저장값을 앱을 끌 때 지워요. 그래서 로그인 표·이름·글자 크기·메모를 이 껍데기에 보관했다가 다시 열 때 돌려줘요.
+  // ── 저장값 보관 (로그인 유지) ──
+  // 아이폰은 끼워 넣은 통독 화면의 저장값을 앱을 끌 때 지워요. 안드로이드도 구글 로그인 정보 없이(credentialless) 열기 때문에 앱을 닫으면 지워져요.
+  // 그래서 로그인 표·이름·글자 크기·메모를 이 껍데기에 보관했다가 다시 열 때 돌려줘요.
   // 이 휴대폰 안에만 있고, 우리 통독 화면(위 fromOurApp으로 확인)하고만 주고받아요. 교회 암호는 받지도 보관하지도 않아요.
   var KEEP_KEY = 'tongdok_store', KEEP_MAX = 600000;
   function readKeep() {
@@ -316,15 +330,35 @@
   }
   function kstDay() { return new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); }
   function srcFor(p) { var q = new URLSearchParams(p); q.set('app', '1'); return EXEC + '?' + q.toString(); }
-  function showLoading() { var l = $('loading'); l.hidden = false; l.style.opacity = '1'; }
-  function hideLoading() { var l = $('loading'); l.style.opacity = '0'; setTimeout(function () { l.hidden = true; }, 300); }
+  var hideT = 0;
+  function showLoading() { var l = $('loading'); clearTimeout(hideT); l.hidden = false; l.style.opacity = '1'; }
+  function hideLoading() { var l = $('loading'); l.style.opacity = '0'; clearTimeout(hideT); hideT = setTimeout(function () { l.hidden = true; }, 300); }
+  // ── 화면이 안 열릴 때 ──
+  // 통독 화면이 '열렸어요' 신호를 보내야 불러오기가 끝난 것으로 봐요. 신호가 없으면 빈 화면 대신 '다시 불러오기'를 보여 줘요.
+  //   · 구글 화면이 다 왔는데도 8초 동안 신호가 없음 (구글 오류 화면이 뜬 경우)   · 처음부터 25초 동안 아무 신호가 없음 (인터넷이 느리거나 막힌 경우)
+  // 늦게라도 신호가 오면 안내는 저절로 사라져요.
+  var ready = false, slowT = 0, stuckT = 0, fails = 0;
+  function waitFrame() {
+    ready = false; $('stuck').hidden = true; $('loadT').textContent = '오늘의 통독을 불러오고 있어요'; showLoading();
+    clearTimeout(slowT); clearTimeout(stuckT);
+    slowT = setTimeout(function () { $('loadT').textContent = '조금 오래 걸리고 있어요. 잠시만 기다려 주세요'; }, 9000);
+    stuckT = setTimeout(showStuck, 25000);
+  }
+  function showStuck() {
+    if (ready || $('app').hidden || !$('offline').hidden) return;
+    fails++; $('stuckMore').hidden = fails < 2; hideLoading(); $('stuck').hidden = false;
+  }
+  function alive() {
+    if (ready) return;
+    ready = true; fails = 0; clearTimeout(slowT); clearTimeout(stuckT); $('stuck').hidden = true;
+  }
 
   function navigate(p, push) {
     holding = false;
     current = new URLSearchParams(p);
     if (!navigator.onLine) { $('offline').hidden = false; return; }
     $('offline').hidden = true;
-    showLoading();
+    waitFrame();
     var src = srcFor(current);
     // 웹앱 안의 이동은 iframe 기록 대신 앱 기록으로 남겨 뒤로가기가 자연스럽게
     if (frame.getAttribute('src')) { try { frame.contentWindow.location.replace(src); } catch (e) { frame.src = src; } }
@@ -353,12 +387,15 @@
   try { if (localStorage.getItem('tongdok_shell_dark') === '1') applyTheme(true); } catch (e) {}
 
   var holding = false;   // 웹앱이 '오늘 화면 그리는 중'이라고 알려 오면 로딩 화면을 그대로 둠
-  frame.addEventListener('load', function () { setTimeout(function () { if (!holding) hideLoading(); }, 600); });
-  setTimeout(hideLoading, 15000);   // 혹시 느려도 15초 뒤엔 화면 보여주기
+  frame.addEventListener('load', function () { if (!ready && frame.getAttribute('src')) { clearTimeout(stuckT); stuckT = setTimeout(showStuck, 8000); } });
+  $('reloadBtn').addEventListener('click', function () { navigate(current || startParams(), false); });
 
   window.addEventListener('message', function (ev) {
     if (!fromOurApp(ev)) return;
     var d = ev.data || {};
+    if (d.tongdokReady || d.tongdokShown) alive();
+    // 이제 쓰지 않는 속장 링크: 잊어버리고 성도 화면으로 (화면 이동은 이어서 오는 tongdokNav 가 해요)
+    if (d.tongdokRoleReset) { var ol = (current && current.get('leader')) || here.get('leader'); if (ol) store(BAD_KEY, ol); store(ROLE_KEY, null); role = null; here.delete('leader'); return; }
     if (d.tongdokReady) { innerWin = ev.source; innerOrigin = ev.origin; postPush(); holding = !!d.hold; if (!holding) hideLoading(); else setTimeout(function () { if (holding) { holding = false; hideLoading(); } }, 12000); return; }
     if (d.tongdokHello) { try { ev.source.postMessage({ tongdokStore: readKeep() }, ev.origin); } catch (e) {} return; }
     if (d.tongdokSave) { saveKeep(d.tongdokSave); return; }
@@ -376,7 +413,7 @@
     if ($('app').hidden) return;
     var q = (ev.state && ev.state.q) || '';
     current = new URLSearchParams(q);
-    showLoading();
+    waitFrame();
     try { frame.contentWindow.location.replace(srcFor(current)); } catch (e) { frame.src = srcFor(current); }
   });
 
@@ -599,7 +636,7 @@
     return 'off';
   }
   // re: 알림을 (다시) 연결했을 때 — 통독 화면이 오늘 시각을 서버에 다시 알려 오늘 알림도 예약되게
-  function postPush(re) { if (innerWin && innerOrigin) { try { innerWin.postMessage({ tongdokPush: pushState(), m: myMin(), re: re ? 1 : 0 }, innerOrigin); } catch (e) {} } }
+  function postPush(re) { if (innerWin && innerOrigin) { try { innerWin.postMessage({ tongdokPush: pushState(), m: myMin(), re: re ? 1 : 0, ad: load(ADM_KEY) ? 1 : 0 }, innerOrigin); } catch (e) {} } }
   function pushInit() {
     var on = load(PKEY) === 'on';
     // 알림을 켠 휴대폰은 앱을 열 때마다 OneSignal을 불러 연결 상태를 확인해요.
