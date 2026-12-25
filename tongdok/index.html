@@ -42,17 +42,17 @@
 
   /* 앱 화면 */
   /* 아이폰 위 상태바·아래 홈 막대 영역은 비워 두고(버튼이 가려지지 않게) 앱 색으로 채움 */
-  #app { position:fixed; inset:0; box-sizing:border-box; padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  #app { position:fixed; top:0; right:0; bottom:0; left:0; box-sizing:border-box; padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
     background:#F5F3EE; }
   #frame { width:100%; height:100%; border:0; display:block; background:#F5F3EE; }
-  #loading { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  #loading { position:fixed; top:0; right:0; bottom:0; left:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
     gap:18px; background:var(--cream); z-index:5; transition:opacity .3s; }
   #loading img { width:96px; height:96px; border-radius:22px; box-shadow:0 6px 18px rgba(92,69,32,.25); }
   #loading p { margin:0; font-size:17px; color:var(--dark); }
   .spin { width:28px; height:28px; border:3px solid var(--line); border-top-color:var(--brown); border-radius:50%;
     animation:spin 0.9s linear infinite; }
   @keyframes spin { to { transform:rotate(360deg); } }
-  #offline, #stuck { position:fixed; inset:0; z-index:6; background:var(--cream); display:flex; flex-direction:column;
+  #offline, #stuck { position:fixed; top:0; right:0; bottom:0; left:0; z-index:6; background:var(--cream); display:flex; flex-direction:column;
     align-items:center; justify-content:center; padding:30px; text-align:center; gap:14px; }
   #offline p, #stuck p { font-size:18px; line-height:1.6; margin:0; }
   #stuck p.more { font-size:16px; color:#5e5240; max-width:320px; }
@@ -88,7 +88,7 @@
   .done { text-align:center; font-size:18px; line-height:1.6; }
 
   /* 알림 설정 */
-  #sheetBg { position:fixed; inset:0; z-index:8; background:rgba(0,0,0,.45); display:flex; align-items:flex-end; justify-content:center; }
+  #sheetBg { position:fixed; top:0; right:0; bottom:0; left:0; z-index:8; background:rgba(0,0,0,.45); display:flex; align-items:flex-end; justify-content:center; }
   #sheet { background:var(--cream); width:100%; max-width:520px; border-radius:20px 20px 0 0; padding:22px 20px calc(24px + env(safe-area-inset-bottom));
     max-height:100%; overflow-y:auto; -webkit-overflow-scrolling:touch; }   /* 화면이 낮거나 글자가 커도 스위치까지 올려 볼 수 있게 */
   #sheet h2 { margin:0 0 4px; font-size:21px; color:var(--dark); }
@@ -108,7 +108,7 @@
   #pushSteps { margin:10px 0 0; padding:14px 14px 14px 34px; background:#fff; border:1px solid var(--line); border-radius:14px; font-size:16px; color:#5f5240; line-height:1.6; }
   #pushSteps li + li { margin-top:8px; }
   /* 알림 다시 연결 창 */
-  #reBg { position:fixed; inset:0; z-index:9; background:rgba(0,0,0,.5); display:flex; align-items:center; justify-content:center; padding:20px; }
+  #reBg { position:fixed; top:0; right:0; bottom:0; left:0; z-index:9; background:rgba(0,0,0,.5); display:flex; align-items:center; justify-content:center; padding:20px; }
   #reBg[hidden] { display:none; }
   #re { background:var(--cream); width:100%; max-width:440px; max-height:100%; overflow-y:auto; border-radius:20px; padding:24px 20px 20px; }
   #re h2 { margin:0 0 8px; font-size:21px; color:var(--dark); }
@@ -171,8 +171,8 @@
     <h2>이렇게 추가해요 (아이폰)</h2>
     <ol class="steps">
       <li>화면 아래(또는 위)의 공유 버튼 <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#2f6fd6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-8"/></svg></span> 을 눌러요.<br><span style="font-size:15px;color:#7a6c55">버튼이 안 보이면 화면을 살짝 위로 올리거나 주소창의 ··· 를 눌러요.</span></li>
-      <li>목록을 아래로 내려 <b>‘홈 화면에 추가’</b>를 눌러요.</li>
-      <li>오른쪽 위 <b>‘추가’</b>를 누르면 홈 화면에 아이콘이 생겨요.</li>
+      <li>목록을 아래로 내려 <b>‘홈 화면에 추가’</b>를 눌러요.<br><span style="font-size:15px;color:#7a6c55">안 보이면 <b>‘더 보기’</b>나 목록 맨 아래 <b>‘동작 편집’</b>을 눌러 보세요.</span></li>
+      <li>오른쪽 위 <b>‘추가’</b>를 누르면 홈 화면에 아이콘이 생겨요.<br><span style="font-size:15px;color:#7a6c55"><b>‘웹 앱으로 열기’</b>가 보이면 켜 둔 채로 두세요. 끄면 알림을 받을 수 없어요.</span></li>
     </ol>
   </div>
 
@@ -204,7 +204,7 @@
 <!-- ② 앱 화면 -->
 <div id="app" hidden>
   <!-- credentialless: 구글 로그인 정보 없이 열어요. 휴대폰에 구글 계정이 여러 개면 구글이 주소를 다른 계정용으로 바꿔 '파일을 열 수 없습니다'가 나올 수 있어서요 -->
-  <iframe id="frame" title="오늘의 통독" credentialless allow="autoplay; fullscreen; encrypted-media; picture-in-picture; clipboard-write" allowfullscreen></iframe>
+  <iframe id="frame" title="오늘의 통독" credentialless allow="autoplay; fullscreen; encrypted-media; picture-in-picture; clipboard-write; web-share" allowfullscreen></iframe>
 </div>
 <div id="sheetBg" hidden>
   <div id="sheet" role="dialog" aria-label="알림 설정">
@@ -329,10 +329,84 @@
     var s = JSON.stringify(o); if (s.length <= KEEP_MAX) store(KEEP_KEY, s);
   }
   function kstDay() { return new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); }
-  function srcFor(p) { var q = new URLSearchParams(p); q.set('app', '1'); return EXEC + '?' + q.toString(); }
+  function srcFor(p) { var q = new URLSearchParams(p), ff = fontFlag(); q.set('app', '1'); if (ff) q.set('ff', ff); return EXEC + '?' + q.toString(); }
   var hideT = 0;
   function showLoading() { var l = $('loading'); clearTimeout(hideT); l.hidden = false; l.style.opacity = '1'; }
   function hideLoading() { var l = $('loading'); l.style.opacity = '0'; clearTimeout(hideT); hideT = setTimeout(function () { l.hidden = true; }, 300); }
+  // ── 뒤로 가기로 창 닫기 ──
+  // 창(알림 설정 · 알림 다시 연결 · 통독 화면의 읽기 설정)을 열 때 기록을 한 칸 남겨요. 그래서 뒤로 가기를 누르면 앱이 내려가거나 홈으로 가지 않고 창만 닫혀요.
+  // layer: 지금 열린 창 ('sheetBg' · 'reBg' 는 껍데기의 창, 'inner' 는 통독 화면 안의 창)
+  var layer = '', popSkip = false;
+  function openLayer(id) {
+    if (id !== 'inner') $(id).hidden = false;
+    if (layer === id) return;
+    if (layer && layer !== 'inner') $(layer).hidden = true;      // 창에서 창으로 바뀔 때는 남겨 둔 한 칸을 이어서 써요
+    var had = !!layer; layer = id;
+    if (!had) try { history.pushState({ q: current ? current.toString() : '', layer: 1 }, '', location.href); } catch (e) {}
+  }
+  function closeLayer(id) {
+    if (id !== 'inner') $(id).hidden = true;
+    if (layer !== id) return;
+    layer = '';
+    if (history.state && history.state.layer) { popSkip = true; setTimeout(function () { popSkip = false; }, 1000); history.back(); }   // 단추로 닫았으면 남겨 둔 한 칸도 치워요
+  }
+  function backLayer() {   // 뒤로 가기를 눌렀을 때. 닫을 창이 있었으면 true
+    if (!layer) return false;
+    var id = layer; layer = '';
+    if (id !== 'inner') $(id).hidden = true;
+    else if (innerWin && innerOrigin) try { innerWin.postMessage({ tongdokBack: 1 }, innerOrigin); } catch (e) {}
+    return true;
+  }
+
+  // ── 글꼴 보관 (안드로이드) ──
+  // 통독 화면을 구글 로그인 정보 없이(credentialless) 열면 받아 둔 글꼴도 앱을 닫을 때 지워져서, 열 때마다 0.5~0.9MB를 다시 받아요.
+  // 그래서 통독 화면이 어떤 글꼴 조각을 썼는지 이름만 기억하고, 그 조각을 이 껍데기가 보관했다가 다음에 열 때 건네줘요. (글꼴 파일뿐이고 개인정보는 없어요)
+  var FKEY = 'tongdok_fonts', FSTORE = 'tongdok-font-v1', FDIR = './fonts/', FSUB = FDIR + 'woff2-dynamic-subset/', FMAX = 160, FNAME = /^[A-Za-z0-9._-]{5,60}\.woff2$/;   // FSTORE 는 sw.js 의 FONTS 와 같아야 해요
+  var FCSS = ['pretendardvariable-dynamic-subset.css', 'maruburi-dynamic-subset.css'];
+  var CRED = 'credentialless' in HTMLIFrameElement.prototype && !!(window.caches && window.fetch), fontJob = null, fontWant = [], fontT = 0, fontBusy = false;
+  function fontList() { try { var a = JSON.parse(load(FKEY) || '[]'); return Array.isArray(a) ? a.filter(function (n) { return typeof n === 'string' && FNAME.test(n); }).slice(0, FMAX) : []; } catch (e) { return []; } }
+  // 보관해 둔 조각을 읽어요. 없거나 글꼴이 아니면('wOF2'로 시작하지 않으면) null
+  function fontRead(n) {
+    return caches.match(FSUB + n, { cacheName: FSTORE }).then(function (r) { return r ? r.arrayBuffer() : null; }).then(function (b) {
+      var h = b && b.byteLength > 4 ? new Uint8Array(b, 0, 4) : []; return h[0] === 0x77 && h[1] === 0x4f && h[2] === 0x46 && h[3] === 0x32 ? [n, b] : null;
+    }).catch(function () { return null; });
+  }
+  function fontCss(f) { return caches.match(FDIR + f).then(function (r) { return r || fetch(FDIR + f); }).then(function (r) { if (!r.ok) throw new Error('css'); return r.text(); }); }
+  // 빠진 조각 채우기: 화면이 쓰는 인터넷을 막지 않게 조금 뒤에 하나씩. (채우는 중에 또 부탁받으면 줄 끝에 이어 붙여요)
+  function fontFill(names, ms) {
+    fontWant = fontWant.concat(names.filter(function (n) { return fontWant.indexOf(n) < 0; }));
+    if (!fontWant.length || fontBusy) return;
+    clearTimeout(fontT); fontT = setTimeout(fontNext, ms);
+  }
+  function fontNext() {
+    var n = fontWant[0]; fontBusy = !!n && navigator.onLine !== false; if (!fontBusy) return;
+    caches.open(FSTORE).then(function (c) { return fetch(FSUB + n).then(function (r) { return r.ok ? c.put(FSUB + n, r) : null; }); })
+      .catch(function () {}).then(function () { fontWant.shift(); fontNext(); });
+  }
+  // 통독 화면 주소에 붙일 값: '1' 건네줄 글꼴이 있음 · '0' 아직 없음(무엇을 쓰는지 알려 달라고) · '' 필요 없음(아이폰 등)
+  function fontFlag() {
+    fontJob = null; if (!CRED) return '';
+    var a = fontList(); if (a.length < 5) return '0';
+    fontJob = Promise.all([Promise.all(FCSS.map(fontCss)), Promise.all(a.map(fontRead))]);
+    fontJob.then(function (x) { fontFill(a.filter(function (n, i) { return !x[1][i]; }), 5000); }, function () {});   // 휴대폰이 보관한 것을 지웠으면 다시 채워 둬요
+    return '1';
+  }
+  function fontGive(win, origin) {
+    var job = fontJob; fontJob = null; if (!job) return;   // 못 건네주면 통독 화면이 1.5초 뒤 스스로 받아요
+    job.then(function (x) {
+      var files = {}, move = [];
+      x[1].forEach(function (y) { if (y) { files[y[0]] = y[1]; move.push(y[1]); } });
+      win.postMessage({ tongdokFonts: { css: x[0].join('\n'), files: files } }, origin, move);
+    }).catch(function () {});
+  }
+  function fontUsed(a) {
+    if (!CRED || !Array.isArray(a)) return;
+    var had = fontList(), add = a.filter(function (n, i) { return typeof n === 'string' && FNAME.test(n) && had.indexOf(n) < 0 && a.indexOf(n) === i; }).slice(0, FMAX);
+    if (!add.length) return;
+    store(FKEY, JSON.stringify(add.concat(had).slice(0, FMAX)));
+    fontFill(add, 500);
+  }
+
   // ── 화면이 안 열릴 때 ──
   // 통독 화면이 '열렸어요' 신호를 보내야 불러오기가 끝난 것으로 봐요. 신호가 없으면 빈 화면 대신 '다시 불러오기'를 보여 줘요.
   //   · 구글 화면이 다 왔는데도 8초 동안 신호가 없음 (구글 오류 화면이 뜬 경우)   · 처음부터 25초 동안 아무 신호가 없음 (인터넷이 느리거나 막힌 경우)
@@ -354,7 +428,7 @@
   }
 
   function navigate(p, push) {
-    holding = false;
+    holding = false; if (layer === 'inner') layer = '';   // 통독 화면을 새로 열면 그 안의 창도 사라져요
     current = new URLSearchParams(p);
     if (!navigator.onLine) { $('offline').hidden = false; return; }
     $('offline').hidden = true;
@@ -400,6 +474,9 @@
     if (d.tongdokHello) { try { ev.source.postMessage({ tongdokStore: readKeep() }, ev.origin); } catch (e) {} return; }
     if (d.tongdokSave) { saveKeep(d.tongdokSave); return; }
     if (d.tongdokShown) { holding = false; hideLoading(); return; }
+    if (d.tongdokFontAsk) { fontGive(ev.source, ev.origin); return; }
+    if (d.tongdokFontUsed) { fontUsed(d.tongdokFontUsed); return; }
+    if (d.tongdokLayer !== undefined) { if (d.tongdokLayer) openLayer('inner'); else closeLayer('inner'); return; }
     if (d.tongdokOpenPush) { openSheet(); return; }
     if (d.tongdokTheme) { applyTheme(d.tongdokTheme === 'dark'); try { localStorage.setItem('tongdok_shell_dark', d.tongdokTheme === 'dark' ? '1' : ''); } catch (e) {} return; }
     if (typeof d.tongdokNav !== 'string') return;
@@ -411,7 +488,10 @@
 
   window.addEventListener('popstate', function (ev) {
     if ($('app').hidden) return;
+    if (popSkip) { popSkip = false; return; }   // 창을 단추로 닫으며 우리가 되돌린 것
+    if (backLayer()) return;
     var q = (ev.state && ev.state.q) || '';
+    if (current && current.toString() === q) return;   // 같은 화면이면 다시 불러오지 않아요
     current = new URLSearchParams(q);
     waitFrame();
     try { frame.contentWindow.location.replace(srcFor(current)); } catch (e) { frame.src = srcFor(current); }
@@ -687,7 +767,7 @@
   var reShown = false;
   function showReconnect() {
     if (reShown || load(PKEY) !== 'on') return;
-    reShown = true; reView(); reMsg(''); $('sheetBg').hidden = true; $('reBg').hidden = false;
+    reShown = true; reView(); reMsg(''); openLayer('reBg');
   }
   function reconnect() {
     var btn = $('reGo');
@@ -695,7 +775,7 @@
     btn.disabled = true; reMsg('연결하는 중… (최대 30초쯤 걸려요)');
     var done = function (ok, info) {
       btn.disabled = false; linking = false; if (info) lastInfo = info;
-      if (ok) { store(VKEY, '1'); store(PKEY, 'on'); renderSheet(); postPush(true); reMsg('다시 연결됐어요. 매일 ' + timeLabel(myMin()) + '에 알려 드릴게요.'); setTimeout(function () { $('reBg').hidden = true; }, 1800); return; }
+      if (ok) { store(VKEY, '1'); store(PKEY, 'on'); renderSheet(); postPush(true); reMsg('다시 연결됐어요. 매일 ' + timeLabel(myMin()) + '에 알려 드릴게요.'); setTimeout(function () { closeLayer('reBg'); }, 1800); return; }
       reView();
       var d = diag(lastInfo);
       reMsg(Notification.permission === 'denied' ? '아직 알림이 막혀 있어요. 위 순서대로 허용한 뒤 다시 눌러 주세요.'
@@ -722,8 +802,8 @@
     }).catch(function () { done(false); });
   }
   $('reGo').onclick = reconnect;
-  $('reLater').onclick = function () { $('reBg').hidden = true; };   // 다음에 앱을 열 때 다시 물어요
-  $('reOff').onclick = function () { store(PKEY, null); renderSheet(); $('reBg').hidden = true; };
+  $('reLater').onclick = function () { closeLayer('reBg'); };   // 다음에 앱을 열 때 다시 물어요
+  $('reOff').onclick = function () { store(PKEY, null); renderSheet(); closeLayer('reBg'); };
   function msg(t, warn, steps) {
     var m = $('pushMsg'), ol = $('pushSteps'); m.textContent = t || ''; m.className = warn ? 'warn' : '';
     if (steps) ol.innerHTML = stepsHtml('이 화면으로 돌아와 위 스위치를 다시 눌러 주세요.');
@@ -741,7 +821,7 @@
     postPush();
   }
   function openSheet() {
-    $('sheetBg').hidden = false; renderSheet();
+    openLayer('sheetBg'); renderSheet();
     if (!pushSupported()) {
       msg(isIOS ? '아이폰은 iOS 16.4 이상에서, 홈 화면의 온집 아이콘으로 연 앱에서만 알림을 받을 수 있어요.'
                 : '이 휴대폰(인터넷 앱)에서는 알림을 지원하지 않아요. 크롬이나 삼성 인터넷으로 설치해 주세요.', true);
@@ -817,8 +897,8 @@
     });
   }
   $('pushTimeSave').onclick = setTime;
-  $('sheetClose').onclick = function () { $('sheetBg').hidden = true; };
-  $('sheetBg').onclick = function (e) { if (e.target === $('sheetBg')) $('sheetBg').hidden = true; };
+  $('sheetClose').onclick = function () { closeLayer('sheetBg'); };
+  $('sheetBg').onclick = function (e) { if (e.target === $('sheetBg')) closeLayer('sheetBg'); };
   $('pushRow').onclick = function () { setPush(load(PKEY) !== 'on'); };   // 작은 스위치뿐 아니라 줄 전체를 눌러도 돼요
   // 설정에서 알림을 풀고 돌아오면 '막혀 있어요' 안내를 바로 지워요
   document.addEventListener('visibilitychange', function () {
