@@ -19,7 +19,9 @@ DTSTART;TZID=Asia/Seoul:20270301T070000
 DURATION:PT15M
 RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;UNTIL=20271202T220000Z
 SUMMARY:갈피 · 오늘의 QT
-DESCRIPTION:오늘의 말씀을 펴는 시간이에요.
+DESCRIPTION:홈 화면의 갈피 아이콘을 눌러 오늘의 말씀을 
+ 펴 보세요. 아이폰은 아래 주소로 열면 다시 로그인해
+ 야 해요.
 URL:https://pyeongchon-church.github.io/qt/?open=1
 TRANSP:TRANSPARENT
 BEGIN:VALARM

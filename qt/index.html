@@ -11,7 +11,8 @@
 <!-- 보안: 이 껍데기는 자기 폴더의 파일과 구글 웹앱 화면만 불러올 수 있어요. 다른 곳의 스크립트·화면·전송은 브라우저가 막아요 -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src https://script.google.com https://*.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#3935F5">
-<link rel="stylesheet" href="../tongdok/fonts/pretendardvariable-dynamic-subset.css">
+<!-- 글꼴은 뒤에서 불러와요. 글꼴을 기다리느라 갈피 화면이 늦게 열리지 않게 -->
+<link rel="preload" as="style" href="../tongdok/fonts/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=1">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1">
@@ -48,13 +49,10 @@
   .spin { width:28px; height:28px; border:3px solid rgba(255,255,255,.28); border-top-color:var(--lime); border-radius:50%;
     animation:spin .9s linear infinite; }
   @keyframes spin { to { transform:rotate(360deg); } }
-  #offline { position:fixed; inset:0; z-index:6; background:var(--bg); display:flex; flex-direction:column;
+  #offline, #stuck { position:fixed; inset:0; z-index:6; background:var(--bg); display:flex; flex-direction:column;
     align-items:center; justify-content:center; padding:30px; text-align:center; gap:14px; }
-  #offline p { font-size:18px; line-height:1.6; margin:0; }
-  #stuck { position:fixed; left:16px; right:16px; bottom:calc(20px + env(safe-area-inset-bottom)); z-index:7; background:#fff; color:var(--ink);
-    border:1px solid var(--line); border-radius:18px; padding:18px; text-align:center; box-shadow:0 8px 24px rgba(23,23,37,.18);
-    display:flex; flex-direction:column; align-items:center; gap:12px; }
-  #stuck p { font-size:17px; line-height:1.55; margin:0; }
+  #offline p, #stuck p { font-size:18px; line-height:1.6; margin:0; }
+  #stuck p.more { font-size:16px; color:var(--sub); max-width:320px; }
 
   /* 설치 안내 화면 */
   #install { max-width:520px; margin:0 auto; padding:0 0 40px; }
@@ -174,10 +172,12 @@
 <div id="app" hidden>
   <iframe id="frame" title="갈피" credentialless allow="autoplay; fullscreen; encrypted-media; picture-in-picture; clipboard-write" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
 </div>
-<div id="loading" hidden><img src="icons/icon-192.png?v=1" alt=""><div class="spin"></div><p>오늘의 갈피를 펴고 있어요</p></div>
-<div id="stuck" hidden>
-  <p><b>화면이 열리지 않나요?</b><br>잠시 뒤 다시 불러와 주세요.</p>
+<div id="loading" hidden><img src="icons/icon-192.png?v=1" alt=""><div class="spin"></div><p id="loadT" role="status">오늘의 갈피를 펴고 있어요</p></div>
+<div id="stuck" hidden role="alert">
+  <img src="icons/icon-192.png?v=1" alt="" style="width:80px;height:80px;border-radius:18px">
+  <p><b>화면을 불러오지 못했어요</b><br>인터넷이 느리거나 구글이 잠깐 바쁠 때 그래요.</p>
   <button class="btn" style="max-width:260px" id="reloadBtn">다시 불러오기</button>
+  <p class="more" id="stuckMore" hidden>계속 안 되면 와이파이를 껐다 켜 보고, 그래도 안 되면 이 화면을 찍어 사역자에게 보내 주세요.</p>
 </div>
 <div id="offline" hidden>
   <img src="icons/icon-192.png?v=1" alt="" style="width:80px;height:80px;border-radius:18px">
@@ -191,7 +191,8 @@
   var EXEC = window.WEBAPP_URL;
   var ua = navigator.userAgent || '';
   var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  var isAndroid = /Android/i.test(ua);
+  // 갤럭시 폴드(펼친 화면)·태블릿은 'PC 화면'으로 열려 자기를 리눅스 컴퓨터라고 소개해요. 손가락으로 누르는 리눅스면 안드로이드로 봐요
+  var isAndroid = /Android/i.test(ua) || (/X11; Linux/i.test(ua) && navigator.maxTouchPoints > 0);
   var isKakao = /KAKAOTALK/i.test(ua);
   var isInApp = isKakao || /NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|BAND\/|DaumApps|everytimeApp|; wv\)/i.test(ua);
   var isSamsung = /SamsungBrowser/i.test(ua);
@@ -232,18 +233,30 @@
     try { var s = JSON.stringify(o); if (s.length <= STORE_MAX) localStorage.setItem(STORE_KEY, s); } catch (e) {}
   }
 
-  var ready = false, stuckT = 0;
   function kstDay() { return new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); }
   function src() { return EXEC + '?app=1'; }
-  function showLoading() { var l = $('loading'); l.hidden = false; l.style.opacity = '1'; }
-  function hideLoading() { var l = $('loading'); l.style.opacity = '0'; setTimeout(function () { l.hidden = true; }, 300); }
+  var hideT = 0;
+  function showLoading() { var l = $('loading'); clearTimeout(hideT); l.hidden = false; l.style.opacity = '1'; }
+  function hideLoading() { var l = $('loading'); l.style.opacity = '0'; clearTimeout(hideT); hideT = setTimeout(function () { l.hidden = true; }, 300); }
+
+  // ── 화면이 안 열릴 때 ──
+  // 갈피 화면이 '열렸어요'(galpiReady)를 보내야 불러오기가 끝난 것으로 봐요. 신호가 없으면 빈 화면이나 구글 오류 화면 대신 '다시 불러오기'를 보여 줘요.
+  //   · 구글 화면이 다 왔는데도 8초 동안 신호가 없음 (구글 오류 화면이 뜬 경우)   · 처음부터 25초 동안 아무 신호가 없음 (인터넷이 느리거나 막힌 경우)
+  // 늦게라도 신호가 오면 안내는 저절로 사라져요.
+  var ready = false, slowT = 0, stuckT = 0, fails = 0, later = false;   // later: 인터넷이 끊겨 있어서 새로 불러오기를 미뤄 둠
+  function showStuck() {
+    if (ready || $('app').hidden || !$('offline').hidden) return;
+    fails++; $('stuckMore').hidden = fails < 2; hideLoading(); $('stuck').hidden = false;
+  }
+  function alive() { ready = true; fails = 0; clearTimeout(slowT); clearTimeout(stuckT); $('stuck').hidden = true; hideLoading(); }
 
   function load() {
     if (!navigator.onLine) { $('offline').hidden = false; return; }
-    $('offline').hidden = true; $('stuck').hidden = true;
-    showLoading();
-    ready = false; clearTimeout(stuckT);
-    stuckT = setTimeout(function () { if (!ready && !$('app').hidden) { hideLoading(); $('stuck').hidden = false; } }, 15000);   // 15초 동안 갈피 화면 신호가 없으면 안내
+    $('offline').hidden = true; $('stuck').hidden = true; later = false;
+    ready = false; dropStep(); $('loadT').textContent = '오늘의 갈피를 펴고 있어요'; showLoading();
+    clearTimeout(slowT); clearTimeout(stuckT);
+    slowT = setTimeout(function () { $('loadT').textContent = '조금 오래 걸리고 있어요. 잠시만 기다려 주세요'; }, 9000);
+    stuckT = setTimeout(showStuck, 25000);
     if (frame.getAttribute('src')) { try { frame.contentWindow.location.replace(src()); } catch (e) { frame.src = src(); } }
     else frame.src = src();
     loadedDay = kstDay();
@@ -251,14 +264,31 @@
 
   function openApp() {
     $('install').hidden = true; $('app').hidden = false;
+    try { sessionStorage.setItem('galpi_open', '1'); } catch (e) {}          // 설치하지 않고 보는 사람: 새로고침해도 설치 안내로 돌아가지 않게 (창을 닫으면 잊어요)
     if (here.toString()) history.replaceState(null, '', location.pathname);   // 주소창에 남은 값 정리
     load();
   }
   $('retryBtn').addEventListener('click', openApp);
   $('reloadBtn').addEventListener('click', load);
+  frame.addEventListener('load', function () { if (!ready && frame.getAttribute('src')) { clearTimeout(stuckT); stuckT = setTimeout(showStuck, 8000); } });
 
-  frame.addEventListener('load', function () { setTimeout(hideLoading, 1500); });
-  setTimeout(hideLoading, 15000);   // 혹시 느려도 15초 뒤엔 화면 보여주기
+  // ── 휴대폰 뒤로 가기 ──
+  // 갈피 화면이 '뒤로 갈 곳이 있어요'(열린 창·다른 탭)라고 알려 오면 기록 한 칸을 만들어 둬요.
+  // 뒤로 가기를 누르면 앱이 닫히는 대신 그 칸만 빠지고, 갈피 화면에 '한 걸음 뒤로'를 부탁해요. 더 갈 곳이 없을 때만 앱이 닫혀요.
+  var inner = null, innerOrigin = '', step = false, want = false, popping = false;
+  function syncStep() {
+    if (popping || want === step) return;
+    if (want) { step = true; try { history.pushState({ galpi: 1 }, '', location.pathname); } catch (e) { step = false; } return; }
+    step = false; popping = true; history.back();
+    setTimeout(function () { if (popping) { popping = false; syncStep(); } }, 600);
+  }
+  function dropStep() { want = false; syncStep(); }
+  window.addEventListener('popstate', function () {
+    if (popping) { popping = false; syncStep(); return; }
+    if (!step) return;
+    step = want = false;
+    if (inner) { try { inner.postMessage({ galpiGoBack: true }, innerOrigin); } catch (e) {} }
+  });
 
   // 갈피 화면과의 확인 신호: 갈피 화면이 "껍데기 맞나요?"(galpiHello)를 보내면
   // 같은 창에만 "맞아요"(galpiShell)로 답해요. 이 답을 받아야 갈피 화면이 동작해요(클릭재킹 방지).
@@ -266,7 +296,8 @@
     if (!fromOurApp(ev)) return;
     var d = ev.data || {};
     if (d.galpiHello) { try { ev.source.postMessage({ galpiShell: true, store: readStore() }, ev.origin); } catch (e) {} return; }
-    if (d.galpiReady) { ready = true; clearTimeout(stuckT); $('stuck').hidden = true; hideLoading(); return; }
+    if (d.galpiReady) { inner = ev.source; innerOrigin = ev.origin; alive(); return; }
+    if (d.galpiDepth != null) { if (ev.source === inner) { want = !!d.galpiDepth; syncStep(); } return; }
     if (d.galpiSave && typeof d.galpiSave === 'object') { saveItem(d.galpiSave.k, d.galpiSave.v); return; }
     if (d.galpiTheme) { applyTheme(d.galpiTheme === 'dark'); try { localStorage.setItem('galpi_shell_dark', d.galpiTheme === 'dark' ? '1' : ''); } catch (e) {} return; }
   });
@@ -284,9 +315,11 @@
     if ($('app').hidden) return;
     if (document.hidden) { hiddenAt = Date.now(); return; }
     var away = hiddenAt ? Date.now() - hiddenAt : 0;
-    if ((loadedDay && loadedDay !== kstDay()) || away > 30 * 60e3) load();
+    if (!((loadedDay && loadedDay !== kstDay()) || away > 30 * 60e3)) return;
+    if (ready && !navigator.onLine) { later = true; return; }   // 인터넷이 끊겨 있으면 보던 화면은 그대로 두고, 이어지면 새로 불러와요
+    load();
   });
-  window.addEventListener('online', function () { if (!$('offline').hidden) openApp(); });
+  window.addEventListener('online', function () { if (!$('offline').hidden) openApp(); else if (later) load(); });
 
   // ── 설치 안내 화면 ──
   function show(id) { $(id).hidden = false; }
@@ -344,7 +377,8 @@
   // ── 시작 ──
   // 첫 화면(껍데기)만 저장해 두는 서비스 워커. 알림 기능은 없어요.
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {});
-  if (standalone || here.get('open') === '1') openApp(); else guide();
+  var again = false; try { again = !isInApp && sessionStorage.getItem('galpi_open') === '1'; } catch (e) {}
+  if (standalone || here.get('open') === '1' || again) openApp(); else guide();
 })();
 </script>
 </body>
