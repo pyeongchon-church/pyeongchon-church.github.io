@@ -107,6 +107,8 @@
   #pushRow { cursor:pointer; }
   #pushSteps { margin:10px 0 0; padding:14px 14px 14px 34px; background:#fff; border:1px solid var(--line); border-radius:14px; font-size:16px; color:#5f5240; line-height:1.6; }
   #pushSteps li + li { margin-top:8px; }
+  #pushHow { padding:14px 16px; background:#fff; border:1px solid var(--line); border-radius:14px; font-size:16px; color:#5f5240; line-height:1.6; }
+  #pushHow b { color:var(--dark); } #pushHow ol { margin:6px 0 0; padding-left:20px; }
   /* 알림 다시 연결 창 */
   #reBg { position:fixed; top:0; right:0; bottom:0; left:0; z-index:9; background:rgba(0,0,0,.5); display:flex; align-items:center; justify-content:center; padding:20px; }
   #reBg[hidden] { display:none; }
@@ -134,6 +136,7 @@
   <!-- 카카오톡 등 앱 안 브라우저 -->
   <div class="card" id="g-inapp" hidden>
     <h2>먼저 인터넷 앱으로 열어 주세요</h2>
+    <button class="btn" id="inappChrome" style="margin-bottom:16px" hidden>크롬으로 열기</button>
     <ol class="steps" id="inappSteps"></ol>
     <p class="note">카카오톡 안에서는 홈 화면에 추가할 수 없어요.</p>
   </div>
@@ -155,15 +158,13 @@
     </ol>
   </div>
 
-  <!-- 안드로이드: 삼성 인터넷 -->
+  <!-- 안드로이드: 삼성 인터넷 → 크롬으로 (삼성 인터넷으로 설치하면 알림 허용 창이 뜨지 않는 휴대폰이 있어요) -->
   <div class="card" id="g-samsung" hidden>
-    <h2>이렇게 추가해요 (삼성 인터넷)</h2>
-    <ol class="steps">
-      <li>아래쪽 <span class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="2" rx="1"/><rect x="4" y="11" width="16" height="2" rx="1"/><rect x="4" y="16" width="16" height="2" rx="1"/></svg></span> (메뉴)를 눌러요.</li>
-      <li><b>‘현재 페이지 추가’</b>를 누르고 <b>‘홈 화면’</b>을 골라요.</li>
-      <li><b>‘추가’</b>를 누르면 홈 화면에 아이콘이 생겨요.</li>
-    </ol>
-    <p class="note">주소창에 <b>⬇︎ 설치</b> 아이콘이 보이면 그걸 눌러도 돼요.</p>
+    <h2>크롬에서 설치해 주세요</h2>
+    <p class="note" style="margin:0 0 14px;font-size:17px">지금은 <b>삼성 인터넷</b>이에요. 여기서 설치하면 <b>통독 알림을 켤 수 없는</b> 휴대폰이 있어요.</p>
+    <button class="btn" id="toChrome">크롬으로 열기</button>
+    <p class="note">크롬이 열리면 <b>‘홈 화면에 추가하기’</b>를 눌러 주세요. 버튼을 눌러도 크롬이 열리지 않으면 아래에서 주소를 복사해 크롬 주소창에 붙여 넣어 주세요.</p>
+    <button class="btn ghost" style="margin-top:12px" onclick="copyLink(this)">🔗 주소 복사하기</button>
   </div>
 
   <!-- 아이폰: 사파리 -->
@@ -212,7 +213,9 @@
     <p class="sub">정한 시간에 그날 통독 범위를 알려 드려요.</p>
     <div class="row" id="pushRow"><span>매일 통독 알림</span><button class="sw" id="pushSw" aria-label="알림 켜기/끄기"></button></div>
     <p id="pushMsg" role="status"></p>
+    <div id="pushHow" hidden><b id="pushPhone"></b><ol id="pushHowSteps"></ol></div>
     <ol id="pushSteps" hidden></ol>
+    <button class="btn" id="pushChrome" style="margin-top:12px" hidden>크롬으로 열기</button>
     <div id="hourBox" style="margin-top:14px">
       <div style="font-size:16px;color:var(--dark);font-weight:700;margin:4px 0 2px">받을 시간 <span style="font-weight:400;color:#7a6c55;font-size:15px">(10분 단위)</span></div>
       <div class="tbox">
@@ -264,6 +267,16 @@
   var isKakao = /KAKAOTALK/i.test(ua);
   var isInApp = isKakao || /NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|BAND\/|DaumApps|everytimeApp|; wv\)/i.test(ua);
   var isSamsung = /SamsungBrowser/i.test(ua);
+  // 기종 알아내기: 알림 안내를 휴대폰에 맞추는 데만 써요. 이 휴대폰 안에서만 보고 어디에도 보내거나 저장하지 않아요
+  var model = '';
+  try { if (isAndroid && navigator.userAgentData) navigator.userAgentData.getHighEntropyValues(['model']).then(function (v) { model = String((v && v.model) || '').replace(/[^\w\- .]/g, '').slice(0, 24); if (!document.getElementById('sheetBg').hidden) showHow(); }).catch(function () {}); } catch (e) {}
+  function isGalaxy() { return isAndroid && (isSamsung || /^SM-/i.test(model)); }
+  function phoneName() {
+    if (isIOS) return /iPad/i.test(ua) || !/iPhone|iPod/i.test(ua) ? '아이패드' : '아이폰';
+    if (!isGalaxy()) return '안드로이드 휴대폰';
+    return /^SM-F9/i.test(model) ? '갤럭시 폴드' : /^SM-F7/i.test(model) ? '갤럭시 플립' : /^SM-[TXP]\d/i.test(model) ? '갤럭시 탭' : '갤럭시';
+  }
+  function netApp() { return isSamsung ? '삼성 인터넷' : /Whale\//i.test(ua) ? '웨일' : /EdgA\//i.test(ua) ? '엣지' : '크롬'; }
   var isIOSSafari = isIOS && /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|Whale|NAVER|KAKAOTALK/i.test(ua);
   var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   var $ = function (id) { return document.getElementById(id); };
@@ -526,13 +539,16 @@
       var s = $('inappSteps');
       if (isKakao) {
         // 카카오톡이면 바로 바깥 브라우저로 넘기기
-        location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href);
+        // 안드로이드는 크롬을 콕 집어 열어요 (기본 인터넷 앱이 삼성 인터넷이면 알림을 켤 수 없는 앱이 설치돼서). 2.5초 안에 크롬으로 넘어가지 않으면 예전처럼 기본 인터넷 앱으로
+        var outside = function () { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); };
+        if (isAndroid) { toChrome(); setTimeout(function () { if (!document.hidden) outside(); }, 2500); } else outside();
         s.innerHTML = isIOS
           ? '<li>오른쪽 아래 <b>···</b> 또는 <span class="ico">⤴︎</span> 를 눌러요.</li><li><b>‘Safari로 열기’</b> 또는 <b>‘다른 브라우저로 열기’</b>를 눌러요.</li><li>열린 화면에서 다시 안내를 따라 주세요.</li>'
           : '<li>화면 위나 아래의 <b>⋮</b> 를 눌러요.</li><li><b>‘다른 브라우저로 열기’</b>를 눌러요.</li><li>열린 화면에서 다시 안내를 따라 주세요.</li>';
       } else {
         s.innerHTML = '<li>화면의 <b>⋮</b> 또는 <b>···</b> 메뉴를 눌러요.</li><li><b>‘다른 브라우저로 열기’</b>(아이폰은 ‘Safari로 열기’)를 눌러요.</li><li>열린 화면에서 다시 안내를 따라 주세요.</li>';
       }
+      $('inappChrome').hidden = !isAndroid;
       show('g-inapp');
     } else if (isIOS) {
       show(isIOSSafari ? 'g-ios' : 'g-ios-other');
@@ -546,10 +562,16 @@
   var deferred = null;
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault(); deferred = e;
-    if ($('install').hidden || isInApp) return;
+    if ($('install').hidden || isInApp || isSamsung) return;   // 삼성 인터넷은 크롬으로 안내
     $('g-android-btn').hidden = false;
     $('g-android-chrome').hidden = true; $('g-samsung').hidden = true;
   });
+  // 크롬으로 열기: 속장·속회 주소 값은 그대로 이어 줘요
+  function toChrome() {
+    var q = startParams(); q.delete('view'); q.delete('d'); q = q.toString();
+    location.href = 'intent://' + location.host + location.pathname + (q ? '?' + q : '') + '#Intent;scheme=https;package=com.android.chrome;end';
+  }
+  $('toChrome').onclick = $('inappChrome').onclick = toChrome;
   $('installBtn').addEventListener('click', function () {
     if (!deferred) return;
     deferred.prompt();
@@ -747,11 +769,11 @@
   // 알림이 막힌 휴대폰에서 푸는 순서 (쓰는 인터넷 앱에 맞춰서). 막힌 상태에서는 앱이 허용 창을 띄울 수 없어요
   function stepsHtml(last) {
     if (isIOS) return '<li>아이폰 <b>설정 → 알림 → 온집</b>을 열어요.</li><li><b>알림 허용</b>을 켜요.</li><li>' + last + '</li>';
-    var app = isSamsung ? '삼성 인터넷' : '크롬';
+    var app = netApp();
     return '<li>홈 화면의 <b>온집</b> 아이콘을 길게 눌러 <b>앱 정보(ⓘ) → 알림</b>을 <b>허용</b>으로 바꿔요.</li>'
-      + '<li>휴대폰 <b>설정 → 애플리케이션 → ' + app + ' → 알림</b>도 <b>허용</b>인지 봐요.</li>'
+      + '<li>휴대폰 <b>설정 → ' + (isGalaxy() ? '애플리케이션' : '앱') + ' → ' + app + ' → 알림</b>도 <b>허용</b>인지 봐요.</li>'
       + (isSamsung ? '<li>삼성 인터넷의 <b>메뉴(≡) → 설정 → 사이트 및 다운로드 → 사이트 알림</b>을 열고, 오른쪽 위 <b>⋮ → 허용 또는 차단된 사이트</b>에서 <b>pyeongchon-church.github.io</b>를 허용으로 바꿔요.</li>'
-        : '<li>크롬의 <b>⋮ → 설정 → 사이트 설정 → 알림</b>에서 <b>pyeongchon-church.github.io</b>를 허용으로 바꿔요.</li>')
+        : '<li>' + app + '의 <b>⋮ → 설정 → 사이트 설정 → 알림</b>에서 <b>pyeongchon-church.github.io</b>를 허용으로 바꿔요.</li>')
       + '<li>' + last + '</li>';
   }
   function reMsg(t, warn) { var m = $('reMsg'); m.textContent = t || ''; m.className = warn ? 'warn' : ''; }
@@ -804,15 +826,31 @@
   $('reGo').onclick = reconnect;
   $('reLater').onclick = function () { closeLayer('reBg'); };   // 다음에 앱을 열 때 다시 물어요
   $('reOff').onclick = function () { store(PKEY, null); renderSheet(); closeLayer('reBg'); };
+  // 알림이 꺼져 있을 때: 이 휴대폰에서 켜는 방법
+  function showHow() {
+    var can = pushSupported() && !(isIOS && !standalone);
+    $('pushHow').hidden = !can || load(PKEY) === 'on' || !!$('pushMsg').textContent;
+    $('pushPhone').textContent = phoneName() + (isIOS ? '' : ' · ' + netApp()) + '에서 켜는 방법';
+    $('pushHowSteps').innerHTML = '<li>위 스위치를 눌러요.</li><li>알림을 묻는 창이 뜨면 <b>‘허용’</b>을 눌러요.</li>'
+      + (isSamsung ? '<li>창이 안 뜨면 4초쯤 기다려 주세요. 해결 방법이 나와요.</li>' : '');
+  }
   function msg(t, warn, steps) {
     var m = $('pushMsg'), ol = $('pushSteps'); m.textContent = t || ''; m.className = warn ? 'warn' : '';
-    if (steps) ol.innerHTML = stepsHtml('이 화면으로 돌아와 위 스위치를 다시 눌러 주세요.');
-    ol.hidden = !steps;
+    if (steps) ol.innerHTML = steps === 'chrome' ? chromeSteps() : stepsHtml('이 화면으로 돌아와 위 스위치를 다시 눌러 주세요.');
+    ol.hidden = !steps; $('pushChrome').hidden = steps !== 'chrome'; showHow();
     if (t && warn) try { m.scrollIntoView({ block: 'nearest' }); } catch (e) {}
   }
+  // 삼성 인터넷으로 설치한 앱은 허용을 물어도 창이 뜨지 않고 답도 오지 않는 휴대폰이 있어요. 앱 코드로는 풀 수 없어 크롬으로 다시 설치하게 안내해요
+  var NOASK = '이 휴대폰에서는 알림 허용 창이 뜨지 않아요. 온집을 삼성 인터넷으로 설치하면 이럴 수 있어요. 크롬으로 다시 설치하면 돼요.';
+  function chromeSteps() {
+    return '<li>아래 <b>크롬으로 열기</b>를 누르고, 크롬에서 <b>홈 화면에 추가하기</b>를 눌러요.</li>'
+      + '<li>새로 생긴 <b>온집</b>을 열어 로그인하고 알림을 켜요.</li>'
+      + '<li>잘 되면 예전 온집은 지워요. 읽은 기록은 그대로지만, 앱에 적어 둔 <b>메모는 옮겨지지 않으니</b> 지우기 전에 옮겨 적어 주세요.</li>';
+  }
+  $('pushChrome').onclick = toChrome;
   var BLOCKED = '이 휴대폰에서 온집 알림이 막혀 있어요. 막혀 있으면 허용 창이 뜨지 않아요. 아래 순서대로 풀어 주세요.';
   // 어디서 막혔는지 알 수 있는 짧은 표시 (화면을 찍어 보내면 원인을 알 수 있어요. 개인정보는 없음)
-  function why() { return ' (' + (isSamsung ? '삼성' : isIOS ? '아이폰' : '크롬') + (standalone ? '·앱' : '·브라우저') + ' · ' + ({ granted: '허용됨', denied: '막힘' }[Notification.permission] || '허용 전') + (osErr ? ' · ' + osErr : '') + ')'; }
+  function why() { return ' (' + (isIOS ? '아이폰' : isSamsung ? '삼성' : netApp()) + (model ? ' ' + model : '') + (standalone ? '·앱' : '·브라우저') + ' · ' + ({ granted: '허용됨', denied: '막힘' }[Notification.permission] || '허용 전') + (osErr ? ' · ' + osErr : '') + ')'; }
   function renderSheet() {
     var on = load(PKEY) === 'on';
     $('pushSw').className = 'sw' + (on ? ' on' : '');
@@ -824,7 +862,7 @@
     openLayer('sheetBg'); renderSheet();
     if (!pushSupported()) {
       msg(isIOS ? '아이폰은 iOS 16.4 이상에서, 홈 화면의 온집 아이콘으로 연 앱에서만 알림을 받을 수 있어요.'
-                : '이 휴대폰(인터넷 앱)에서는 알림을 지원하지 않아요. 크롬이나 삼성 인터넷으로 설치해 주세요.', true);
+                : '이 휴대폰(인터넷 앱)에서는 알림을 지원하지 않아요. 크롬으로 설치해 주세요.', true);
       return;
     }
     if (isIOS && !standalone) { msg('홈 화면의 온집 아이콘으로 앱을 열어야 알림을 켤 수 있어요.', true); return; }
@@ -848,7 +886,7 @@
     var ask = Promise.resolve(Notification.permission), tip = 0;
     if (turnOn && Notification.permission === 'default') {
       msg('알림 허용 창이 뜨면 ‘허용’을 눌러 주세요.');
-      tip = setTimeout(function () { end(); msg('허용 창이 보이지 않으면 휴대폰이 알림을 막고 있을 수 있어요. 아래 순서대로 확인해 주세요.' + why(), true, true); }, 8000);
+      tip = setTimeout(function () { end(); if (isSamsung) return msg(NOASK + why(), true, 'chrome'); msg('허용 창이 보이지 않으면 휴대폰이 알림을 막고 있을 수 있어요. 아래 순서대로 확인해 주세요.' + why(), true, true); }, isSamsung ? 4000 : 8000);
       ask = Promise.resolve(Notification.requestPermission()).catch(function () {}).then(function () { return Notification.permission; });
     } else msg('잠시만 기다려 주세요…');
     ask.then(function (perm) {
