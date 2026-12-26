@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>교역자 회의</title>
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#142224;--soft:#526467;--line:#d5dedd;--tint:#e6f1ef;--deep:#0b545b;--link:#0b545b;--hot:#c2410c;--hotbg:#ffe9dc}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1a1b;--ink:#eaf2f1;--soft:#a3b8b9;--line:#2b3d3f;--tint:#1a2c2e;--deep:#0c454b;--link:#7fd0d2;--hot:#ff9d6b;--hotbg:#40261a}}
+*{box-sizing:border-box;min-width:0}
+html{height:100%}
+html[data-size="2"]{font-size:112.5%}html[data-size="3"]{font-size:125%}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:1.0625rem/1.6 'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;word-break:keep-all;overflow-wrap:anywhere;overflow-x:hidden;padding-bottom:5.5rem}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+h1{font-size:1.8rem;line-height:1.25;font-weight:700;letter-spacing:-.02em}
+h2{font-size:1.2rem;line-height:1.35;font-weight:700}
+h3{font-size:1.12rem;line-height:1.4;font-weight:700}
+small{font-size:.92rem;color:var(--soft)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;text-align:start}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+svg{width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#top{background:var(--deep);color:#fff;padding:.7rem 16px 1.4rem}
+#top .in,main{max-width:1080px;margin-inline:auto}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.bar p{font-weight:600}
+.who{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:22px;background:#ffffff24;font-weight:600}
+#top h1{margin-top:.6rem}#top .sub{margin-top:.3rem;color:#d5e9e8}
+#top .btn{margin-top:1rem;background:#fff;color:#0b545b}
+.back{display:inline-flex;align-items:center;gap:4px;min-height:44px;font-weight:600}
+main{padding:1.2rem 16px 2rem}
+.cols{display:grid;gap:2rem;grid-template-columns:minmax(0,1fr)}
+section>h2{margin-bottom:.4rem;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 1.15rem;border-radius:10px;font-weight:700;background:var(--deep);color:#fff}
+.btn.q{background:var(--tint);color:var(--link)}
+.txt{min-height:44px;font-weight:600;color:var(--link);display:inline-flex;align-items:center;gap:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.empty{padding:1rem 0;color:var(--soft)}
+.task{display:grid;grid-template-columns:44px minmax(0,1fr);border-bottom:1px solid var(--line)}
+.task label{display:grid;place-items:center start;min-height:56px;cursor:pointer}
+.task input{appearance:none;-webkit-appearance:none;margin:0;width:28px;height:28px;border:2px solid var(--soft);border-radius:8px;display:grid;place-items:center;cursor:pointer}
+.task input:checked{background:var(--deep);border-color:var(--deep)}
+.task input:checked::after{content:"";width:13px;height:7px;border:solid #fff;border-width:0 0 3px 3px;transform:translateY(-2px) rotate(-45deg)}
+.task>button{padding:.65rem 0;display:block;width:100%}
+.task b{display:block;font-weight:600}
+.task.done b{text-decoration:line-through;color:var(--soft);font-weight:400}
+.late{color:var(--hot);font-weight:700}
+.rec{display:grid;grid-template-columns:5rem minmax(0,1fr);gap:12px;width:100%;padding:1rem 0;border-bottom:1px solid var(--line);align-items:start}
+.rec .d{white-space:nowrap;font-size:1.6rem;font-weight:700;line-height:1.1;letter-spacing:-.02em}
+.rec .d small{display:block;font-weight:500;letter-spacing:0;margin-top:4px}
+.rec .t{color:var(--soft);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tag{display:inline-block;margin-top:.35rem;padding:.1rem .6rem;border-radius:6px;font-size:.88rem;font-weight:700;background:var(--tint);color:var(--link)}
+.tag.hot{background:var(--hotbg);color:var(--hot)}
+.body{white-space:pre-wrap;font-size:1.0625rem;line-height:1.75}
+input[type=text],input[type=password],input[type=search],input[type=date],select,textarea{width:100%;min-height:48px;padding:.6rem .8rem;border:1.5px solid var(--soft);border-radius:10px;background:var(--bg);font-size:max(16px,1rem)}
+textarea{min-height:15rem;line-height:1.6;resize:vertical}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:1rem}
+.seg button{min-height:44px;padding:0 1rem;border-radius:22px;background:var(--tint);font-weight:600}
+.seg button[aria-pressed=true]{background:var(--deep);color:#fff}
+.grp{margin-bottom:1.6rem}
+mark{background:var(--hotbg);color:var(--hot);border-radius:3px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr}
+nav[hidden]{display:none}
+nav button{display:grid;justify-items:center;align-content:center;gap:2px;min-height:4.1rem;font-size:.95rem;font-weight:600;color:var(--soft)}
+nav button[aria-current]{color:var(--link);box-shadow:inset 0 3px var(--link)}
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(640px,100%);max-width:100%;max-height:94%;margin:auto auto 0;border-radius:18px 18px 0 0;overflow-y:auto}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog form{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;padding:1.3rem 18px 1.5rem}
+label.f{display:grid;gap:.35rem;font-weight:600}
+fieldset{border:0;margin:0;padding:0}legend{font-weight:600;padding:0;margin-bottom:.35rem}
+.new{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 0 12px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.new input[type=text]{grid-column:1/-1}
+.pick{display:flex;align-items:center;gap:12px;min-height:48px;border-bottom:1px solid var(--line);cursor:pointer}
+.pick input{width:22px;height:22px;accent-color:#0b7a83;margin:0;flex:none}
+.hint{font-size:.95rem;color:var(--soft)}
+.ver{border-top:1px solid var(--line);padding-top:.8rem}.ver p{white-space:pre-wrap}
+.acts{display:flex;flex-wrap:wrap;gap:10px}.acts .btn{flex:1}
+.err{color:var(--hot);font-weight:600}.err:empty{display:none}
+.clash{background:var(--hotbg);border-radius:10px;padding:.9rem 1rem;display:grid;gap:.5rem}.clash p{white-space:pre-wrap;max-height:14rem;overflow:auto}
+.gate{max-width:420px;margin:0 auto;display:grid;gap:1rem}
+.gate .names{display:grid;gap:10px}.gate .names .btn{width:100%;min-height:56px;font-size:1.12rem}
+#toast{position:fixed;left:16px;right:16px;bottom:5.2rem;z-index:6;margin-inline:auto;max-width:520px;background:#142224;color:#fff;border-radius:12px;padding:.5rem 1rem;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px}
+#toast[hidden]{display:none}#toast button{min-height:44px;font-weight:700;color:#ffb48f;flex:none}
+@media(min-width:900px){
+body.on{padding:0 0 2rem 200px}
+nav{top:0;right:auto;width:200px;grid-template-columns:1fr;align-content:start;padding:1.2rem 12px;border:0;border-right:1px solid var(--line);gap:4px}
+nav button{display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:52px;padding:0 14px;border-radius:10px;font-size:1.05rem}
+nav button[aria-current]{background:var(--tint);box-shadow:none}
+#top,main{padding-inline:32px}
+.cols.two{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:3rem}
+.new{grid-template-columns:minmax(0,1fr) 9.5rem 10.5rem}.new input[type=text]{grid-column:auto}
+dialog{margin:auto;border-radius:18px;width:min(760px,100%)}#toast{bottom:24px;left:216px}
+}
+</style>
+</head>
+<body>
+<header id="top"><div class="in"><div class="bar"><p>교역자 회의</p></div><h1>불러오는 중입니다</h1></div></header>
+<main id="main"></main>
+<nav id="nav" aria-label="화면 이동" hidden></nav>
+<dialog id="sheet"></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+const API='https://script.google.com/macros/s/AKfycbxG6DybAP3u6Gi3LnZjuDRBb5PYgCzE2wBR_EL5VVcGsVeQJnIsL7-pUFj2uY8zA9w/exec';
+const G=!!window.google?.script?.run;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const day=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const wk=s=>'일월화수목금토'.charAt(day(s).getDay());
+const today=()=>iso(new Date());
+const md=s=>`${day(s).getFullYear()===new Date().getFullYear()?'':day(s).getFullYear()+'년 '}${day(s).getMonth()+1}월 ${day(s).getDate()}일 (${wk(s)})`;
+const at=s=>/^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(s)?`${md(s.slice(0,10))} ${s.slice(11)}`:s;
+const gap=(a,b)=>Math.round((day(a)-day(b))/864e5);
+const uid=c=>c+[...crypto.getRandomValues(new Uint8Array(6))].map(x=>x.toString(16).padStart(2,'0')).join('');
+const mem={get(k){try{return localStorage.getItem('pcm-'+k)||''}catch(e){return ''}},set(k,v){try{v?localStorage.setItem('pcm-'+k,v):localStorage.removeItem('pcm-'+k)}catch(e){}}};
+const icon=p=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
+const I={records:'M6 3h12v18H6zM9 8h6M9 12h6M9 16h3',checklist:'M4 6l2 2 3-4M4 14l2 2 3-4M12 7h8M12 15h8',back:'M15 5l-7 7 7 7'};
+const NAV=[['records','회의록'],['checklist','체크리스트']];
+
+let S=null,token=mem.get('token'),me=mem.get('me'),size=+mem.get('size')||1,view=(!G&&location.hash.slice(1))||'records';
+let U={scope:'all',showDone:false,q:''},late=false,timer,undoFn,onSheet,H=[];
+const seen=new Set();
+
+/* 서버와 주고받기. 구글 웹앱 안에서는 google.script.run, 밖에 둔 화면에서는 주소로 직접 부릅니다. */
+const send=(t,ok,no)=>G?google.script.run.withSuccessHandler(ok).withFailureHandler(no).api(t):fetch(API,{method:'POST',body:t,credentials:'omit'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(ok).catch(no);
+const run=(op,p={})=>new Promise((ok,no)=>{const bad=()=>no(new Error('연결하지 못했습니다. 인터넷을 확인하고 다시 해 주세요.'));send(JSON.stringify({token,me,op,p}),t=>{let r;try{r=JSON.parse(t)}catch(e){return bad()}
+  if(r.token){token=r.token;mem.set('token',token)}
+  if(r.err){if(r.code==='login'){token='';mem.set('token','');S=null;closeSheet();render()}else if(r.code==='who'){me='';mem.set('me','');closeSheet();render()}no(new Error(r.err));return}
+  if(r.state&&(!S||r.state.rev>=S.rev))S=r.state;
+  ok(r)},bad)});
+/* 바로 되는 일: 실패하면 서버 내용으로 되돌림 */
+async function quick(op,p,msg,back){try{await run(op,p);refresh();if(msg)toast(msg,back)}catch(e){toast(e.message);if(token){try{await run('load')}catch(x){}refresh()}}}
+
+const R=i=>S.records.find(r=>r.id===i),K=i=>S.tasks.find(t=>t.id===i);
+const P=i=>i?esc(S.members.find(m=>m.id===i)?.name||'알 수 없음'):'모두';
+const live=()=>S.members.filter(m=>m.use);
+const sorted=l=>[...l].sort((x,y)=>x.done-y.done||((x.due||'9')<(y.due||'9')?-1:(x.due||'9')>(y.due||'9')?1:0));
+const byDate=()=>[...S.records].reverse().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
+const of=r=>S.tasks.filter(t=>t.rid===r.id);
+const due=t=>{if(t.done)return '끝냄'+(t.doneBy?` (${P(t.doneBy)})`:'');if(!t.due)return '기한 없음';const g=gap(t.due,today());return g<0?`<span class="late">기한 ${-g}일 지남</span>`:g===0?'<span class="late">오늘까지</span>':g===1?'내일까지':md(t.due)+'까지'};
+const line=(t,from)=>`<li class="task${t.done?' done':''}"><label><input type="checkbox" id="c-${t.id}" data-a="check" data-i="${t.id}" ${t.done?'checked':''} aria-label="${esc(t.text)} 끝냄"></label><button data-a="task" data-i="${t.id}" id="b-${t.id}"><b>${esc(t.text)}</b><small>${P(t.who)} · ${due(t)}${from&&R(t.rid)?' · '+esc(R(t.rid).title):''}</small></button></li>`;
+const list=(l,from)=>`<ul>${sorted(l).map(t=>line(t,from)).join('')}</ul>`;
+const hl=s=>{const q=U.q.trim().toLowerCase();if(!q)return esc(s);let o='',r=s,i;while((i=r.toLowerCase().indexOf(q))>=0){o+=esc(r.slice(0,i))+`<mark>${esc(r.slice(i,i+q.length))}</mark>`;r=r.slice(i+q.length)}return o+esc(r)};
+const snip=s=>{const q=U.q.trim().toLowerCase(),i=q?s.toLowerCase().indexOf(q):-1;return (i>30?'… '+s.slice(i-20):s).slice(0,160)};
+const rrow=r=>{const t=of(r),n=t.filter(x=>x.done).length;return `<button class="rec" data-a="go" data-i="record-${r.id}"><span class="d">${day(r.date).getMonth()+1}.${day(r.date).getDate()}<small>${wk(r.date)}요일</small></span><span><h3>${hl(r.title)}</h3><span class="t">${hl(snip(r.body))}</span>${t.length?`<span class="tag">할 일 ${t.length}개 중 ${n}개 끝남</span> `:''}${r.read.includes(me)?'':'<span class="tag hot">아직 안 읽음</span>'}</span></button>`};
+const bar=l=>`<div class="bar">${l}<button class="who" data-a="who" id="who">${P(me)}</button></div>`;
+function hits(){const q=U.q.trim().toLowerCase(),l=byDate().filter(r=>!q||(r.title+'\n'+r.body+'\n'+of(r).map(t=>t.text).join('\n')).toLowerCase().includes(q));
+ return l.map(rrow).join('')||`<p class="empty">${q?'찾는 내용이 없습니다.':'아직 올린 회의록이 없습니다. 위의 단추로 첫 회의 내용을 올려 보세요.'}</p>`}
+
+const V={
+records(){const n=S.records.filter(r=>!r.read.includes(me)).length;
+ return [bar('<p>교역자 회의</p>')+`<h1>회의록</h1><p class="sub">${n?`아직 안 읽은 회의록이 ${n}개 있습니다`:'새로 읽을 회의록이 없습니다'}</p><button class="btn" data-a="upload">회의 내용 올리기</button>`,
+ `${S.records.length?`<input type="search" id="q" value="${esc(U.q)}" placeholder="회의록에서 찾기" aria-label="회의록에서 찾기" autocomplete="off">`:''}<div id="hits">${hits()}</div>`]},
+record(r){const t=of(r),n=t.filter(x=>x.done).length,no=live().filter(x=>!r.read.includes(x.id)),ok=S.members.filter(x=>r.read.includes(x.id));
+ return [bar(`<button class="back" data-a="go" data-i="records">${icon(I.back)}회의록</button>`)+`<h1>${esc(r.title)}</h1><p class="sub">${md(r.date)} · ${P(r.by)} 올림</p>`,
+ `<div class="cols two"><section><h2>회의 내용</h2><p class="body">${esc(r.body)}</p><div class="row" style="margin-top:.6rem"><button class="txt" data-a="edit" data-i="${r.id}">고치기</button>${r.hist?`<button class="txt" data-a="hist" data-i="${r.id}">고치기 전 내용 보기 (${r.hist})</button>`:''}</div></section>
+ <div class="cols"><section><h2>체크리스트 ${t.length?`<small>${t.length}개 중 ${n}개 끝남</small>`:''}</h2>${t.length?list(t):'<p class="empty">아직 할 일이 없습니다.</p>'}<p style="margin-top:.8rem"><button class="btn q" data-a="newtask" data-i="${r.id}">할 일 더하기</button></p></section>
+ <section><h2>읽은 사람</h2><p>${ok.map(x=>esc(x.name)).join(', ')||'아직 없습니다'}</p>${no.length?`<p class="hint">아직 안 읽음: ${no.map(x=>esc(x.name)).join(', ')}</p>`:''}</section></div></div>`]},
+checklist(){const T=today();let l=S.tasks;if(U.scope==='mine')l=l.filter(t=>!t.who||t.who===me);
+ const left=l.filter(t=>!t.done),dn=l.filter(t=>t.done),late=left.filter(t=>t.due&&t.due<T),rest=left.filter(t=>!t.due||t.due>=T),now=dn.filter(t=>t.doneAt===T),shown=U.showDone?dn:now;
+ const b=(v,x)=>`<button id="s-${v}" data-a="scope" data-i="${v}" aria-pressed="${U.scope===v}">${x}</button>`,g=(x,l)=>l.length?`<section class="grp"><h2>${x} <small>${l.length}개</small></h2>${list(l,true)}</section>`:'';
+ return [bar('<p>교역자 회의</p>')+`<h1>체크리스트</h1><p class="sub">${left.length?`남은 일이 ${left.length}개 있습니다`:'남은 일이 없습니다'}</p>`,
+ `<div class="seg" role="group" aria-label="누구의 일">${b('all','모두의 일')}${b('mine','내 일')}</div>${g('기한이 지난 일',late)}${g('할 일',rest)}${g(U.showDone?'끝낸 일':'오늘 끝낸 일',shown)}${l.length?'':'<p class="empty">아직 할 일이 없습니다.</p>'}
+ <div class="row"><button class="btn q" data-a="newtask">할 일 더하기</button>${dn.length>now.length?`<button class="txt" data-a="toggleDone">${U.showDone?'끝낸 일 감추기':`끝낸 일 모두 보기 (${dn.length})`}</button>`:''}</div>`]}
+};
+
+/* 들어오는 화면 */
+function gate(){
+ $('nav').hidden=true;document.body.classList.remove('on');
+ const h=t=>$('top').innerHTML=`<div class="in"><div class="bar"><p>교역자 회의</p></div><h1>${t}</h1></div>`;
+ if(!token){h('비밀번호를 적어 주세요');$('main').innerHTML='<form class="gate" id="login"><label class="f">공통 비밀번호<input type="password" id="pw" autocomplete="current-password" required></label><p class="err" id="lerr" role="alert"></p><button class="btn">들어가기</button><p class="hint">비밀번호를 모르면 관리자에게 물어보세요.</p></form>';$('pw').focus()}
+ else if(!S){h('불러오는 중입니다');$('main').innerHTML=''}
+ else{h('누구신가요?');$('main').innerHTML=`<div class="gate"><p class="hint">고른 이름으로 올린 글과 고친 기록이 남습니다.</p><div class="names">${live().map(x=>`<button class="btn q" data-a="iam" data-i="${x.id}">${esc(x.name)}</button>`).join('')||'<p class="empty">등록된 이름이 없습니다. 관리자에게 알려 주세요.</p>'}</div></div>`}}
+function render(){
+ document.documentElement.dataset.size=size;
+ if(S&&me&&!live().some(x=>x.id===me)){me='';mem.set('me','')}
+ if(!token||!S||!me){gate();return}
+ const f=document.activeElement,fid=f?.id,sel=f?.selectionStart;
+ let v=view,r;if(v.startsWith('record-')){r=R(v.slice(7));v=r?'record':'records'}if(!V[v])v='records';
+ const [h,b]=V[v](r);
+ $('top').innerHTML=`<div class="in">${h}</div>`;$('main').innerHTML=b;
+ $('nav').hidden=false;document.body.classList.add('on');
+ $('nav').innerHTML=NAV.map(([i,x])=>`<button id="n-${i}" data-a="go" data-i="${i}" ${v===i||(v==='record'&&i==='records')?'aria-current="page"':''}>${icon(I[i])}${x}</button>`).join('');
+ late=false;
+ if(fid&&$(fid)&&$(fid)!==document.activeElement&&!$('sheet').open){$(fid).focus({preventScroll:true});if(sel!=null&&$(fid).setSelectionRange)try{$(fid).setSelectionRange(sel,sel)}catch(e){}}
+ if(r&&!r.read.includes(me)&&!seen.has(me+r.id)){seen.add(me+r.id);quick('read',{id:r.id})}}
+/* 찾을 말을 적는 중이면 다 적을 때까지 화면을 다시 그리지 않음 */
+const typing=()=>{const f=document.activeElement;return f&&$('main').contains(f)&&/^(text|search|password)$/.test(f.type)};
+const refresh=()=>{if(typing())late=true;else render()};
+
+const go=v=>{view=v;if(G){try{google.script.history.push({v},null,v)}catch(e){}}else history.pushState({v},'','#'+v);render();scrollTo(0,0);tick()};
+function toast(s,back){clearTimeout(timer);undoFn=back;$('toast').innerHTML=`<span>${esc(s)}</span>${back?'<button data-a="undo">되돌리기</button>':''}`;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,7000)}
+function sheet(h,fn){onSheet=fn;delete $('sheet').dataset.sure;$('sheet').innerHTML=`<form>${h}</form>`;if(!$('sheet').open)$('sheet').showModal();$('sheet').scrollTop=0}
+function closeSheet(){if($('sheet').open)$('sheet').close()}
+$('sheet').addEventListener('cancel',e=>{if(dirty()&&!e.target.dataset.sure){e.preventDefault();warn()}});
+const dirty=()=>!!$('sheet').querySelector('.clash')||[...$('sheet').querySelectorAll('input[type=text],textarea')].some(x=>x.value!==x.defaultValue);
+const warn=()=>{$('sheet').dataset.sure='1';serr('적은 내용이 저장되지 않았습니다. 한 번 더 누르면 버리고 닫습니다.')};
+const serr=t=>{const e=$('serr');if(e){e.textContent=t;e.scrollIntoView({block:'nearest'})}};
+const acts=(x,more='')=>`<p class="err" id="serr" role="alert"></p><div class="acts"><button type="button" class="btn q" data-a="close">취소</button><button class="btn" id="ok">${x}</button></div>${more}`;
+const HINT='<p class="hint">교인의 건강, 가정 형편, 상담 내용과 인사 문제는 적지 않습니다. 들어온 사람 모두가 볼 수 있습니다.</p>';
+const ppl=who=>`<option value="">모두</option>${S.members.filter(x=>x.use||x.id===who).map(x=>`<option value="${x.id}" ${who===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}`;
+const newrow=()=>`<div class="new" data-t="${uid('t')}"><input type="text" class="nt" maxlength="200" placeholder="할 일" aria-label="할 일"><select class="nw" aria-label="담당자">${ppl('')}</select><input type="date" class="nd" aria-label="기한"></div>`;
+const fields=r=>`<label class="f">날짜<input type="date" name="date" id="f-date" value="${r.date}" required></label><label class="f">제목<input type="text" name="title" id="f-title" maxlength="100" value="${esc(r.title)}" required></label><label class="f">회의 내용<textarea name="body" id="f-body" maxlength="40000" required placeholder="회의에서 나눈 내용을 적거나 붙여 넣으세요">\n${esc(r.body)}</textarea></label>${HINT}`;
+
+function upload(){const id=uid('r');
+ sheet(`<h2>회의 내용 올리기</h2>${fields({date:today(),title:'교역자 회의',body:''})}<fieldset><legend>할 일</legend><p class="hint" style="margin-bottom:.6rem">적은 일은 체크리스트에 나타납니다. 없으면 비워 두세요. 담당자와 기한도 비워 둘 수 있습니다.</p><div id="rows">${newrow()}</div><button type="button" class="txt" data-a="addrow">할 일 한 줄 더하기</button></fieldset>${acts('올리기')}`,
+ async f=>{const tasks=[...$('rows').children].map(x=>({id:x.dataset.t,text:x.querySelector('.nt').value.trim(),who:x.querySelector('.nw').value,due:x.querySelector('.nd').value})).filter(t=>t.text);
+  await run('recordAdd',{id,date:f.get('date'),title:f.get('title'),body:f.get('body'),tasks});U.q='';go('record-'+id);toast('회의 내용을 올렸습니다')})}
+function edit(r,mine,other){const base=other?other.rev:r.rev;
+ sheet(`<h2>회의록 고치기</h2>${other?`<div class="clash"><b>${P(other.who)}님이 그사이 이 회의록을 고쳤습니다</b><small>지금 저장되어 있는 내용</small><p>${esc(md(other.date))} ${esc(other.title)}\n${esc(other.body)}</p><small>아래는 내가 적은 내용입니다. 필요한 부분을 합친 뒤 저장하세요. 고치기 전 내용도 따로 남습니다.</small></div>`:''}${fields(mine||r)}${acts('저장',`<button type="button" class="txt late" data-a="delrecord" data-i="${r.id}">회의록 지우기</button>`)}`,
+ async f=>{const n={date:f.get('date'),title:f.get('title'),body:f.get('body')},x=await run('recordEdit',{id:r.id,base,...n});if(x.conflict){edit(r,n,x.conflict);return false}toast('저장했습니다')})}
+function taskSheet(t,rid){const n=!t,id=n?uid('t'):t.id;t=t||{text:'',who:'',due:'',rid};
+ sheet(`<h2>${n?'할 일 더하기':'할 일 고치기'}</h2>${R(t.rid)?`<p class="hint">${esc(R(t.rid).title)}</p>`:''}<label class="f">할 일<input type="text" name="text" id="f-text" maxlength="200" value="${esc(t.text)}" required></label><label class="f">담당자<select name="who" id="f-who">${ppl(t.who)}</select></label><label class="f">기한 (없으면 비워 두세요)<input type="date" name="due" id="f-due" value="${t.due}"></label>${acts(n?'더하기':'저장',n?'':`<div class="row">${R(t.rid)&&view!=='record-'+t.rid?`<button type="button" class="txt" data-a="go" data-i="record-${t.rid}">회의록 보기</button>`:''}<button type="button" class="txt late" data-a="deltask" data-i="${id}">지우기</button></div>`)}`,
+ async f=>{const v={id,text:f.get('text'),who:f.get('who'),due:f.get('due')};
+  if(n){await run('taskAdd',{...v,rid:t.rid||''});toast('할 일을 더했습니다',()=>quick('taskDel',{id}))}else{await run('taskEdit',v);toast('저장했습니다')}})}
+/* 대화 상자 안의 단추: 성공하면 닫고, 실패하면 이유를 보여 줌 */
+async function inSheet(op,p,msg,back){try{await run(op,p);closeSheet();render();toast(msg,back)}catch(e){serr(e.message)}}
+
+const ACT={
+go(i){closeSheet();go(i)},
+close(){if(dirty()&&!$('sheet').dataset.sure)warn();else closeSheet()},
+undo(){const f=undoFn;undoFn=null;$('toast').hidden=true;f?.()},
+iam(i){me=i;mem.set('me',i);render();tick()},
+upload(){upload()},
+addrow(){$('rows').insertAdjacentHTML('beforeend',newrow());$('rows').lastElementChild.querySelector('.nt').focus()},
+edit(i){edit(R(i))},
+delrecord(i){inSheet('recordDel',{id:i},'회의록을 지웠습니다',()=>quick('recordDel',{id:i,back:1}))},
+check(i){const t=K(i),d=!t.done;t.done=d;t.doneAt=d?today():'';t.doneBy=d?me:'';render();quick('taskDone',{id:i,done:d},d?'끝낸 일로 표시했습니다':'다시 할 일로 돌렸습니다',()=>quick('taskDone',{id:i,done:!d}))},
+task(i){taskSheet(K(i))},
+newtask(i){taskSheet(null,i||'')},
+deltask(i){inSheet('taskDel',{id:i},'할 일을 지웠습니다',()=>quick('taskDel',{id:i,back:1}))},
+scope(i){U.scope=i;render()},toggleDone(){U.showDone=!U.showDone;render()},
+async hist(i){const r=R(i);sheet(`<h2>${esc(r.title)}</h2><p class="hint">불러오는 중입니다.</p>`);
+ try{const h=(await run('history',{id:i})).history;if(!$('sheet').open)return;H=h;sheet(`<h2>${esc(r.title)}</h2><p class="hint">고치기 전 내용입니다. 위에 있을수록 최근입니다.</p>${h.map((x,n)=>`<div class="ver"><small>${P(x.by)} · ${esc(at(x.at))}에 고치기 전</small><p>${esc(x.title)}\n${esc(x.body)}</p><button type="button" class="txt" data-a="revert" data-i="${i}" data-n="${n}">이 내용으로 되돌리기</button></div>`).join('')}<p class="err" id="serr" role="alert"></p><button type="button" class="btn q" data-a="close">닫기</button>`)}
+ catch(e){closeSheet();toast(e.message)}},
+async revert(i,e){const h=H[+e.dataset.n],r=R(i);try{const x=await run('recordEdit',{id:i,base:r.rev,date:r.date,title:h.title,body:h.body});if(x.conflict){serr('그사이 다른 분이 고쳤습니다. 닫고 다시 열어 주세요.');return}closeSheet();render();toast('이전 내용으로 되돌렸습니다')}catch(x){serr(x.message)}},
+who(){sheet(`<h2>내 설정</h2><fieldset><legend>이름</legend>${live().map(x=>`<label class="pick"><input type="radio" name="me" value="${x.id}" ${me===x.id?'checked':''}>${esc(x.name)}</label>`).join('')}</fieldset><fieldset><legend>글자 크기</legend>${['보통','크게','아주 크게'].map((x,n)=>`<label class="pick"><input type="radio" name="size" value="${n+1}" ${size===n+1?'checked':''}>${x}</label>`).join('')}</fieldset>${acts('저장','<button type="button" class="txt" data-a="logout">이 기기에서 로그아웃</button>')}`,async f=>{me=f.get('me');size=+f.get('size');mem.set('me',me);mem.set('size',String(size))})},
+logout(){token='';me='';S=null;mem.set('token','');mem.set('me','');closeSheet();render()},
+retry(){S=null;start()}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)ACT[b.dataset.a](b.dataset.i,b)});
+document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button.btn:not([type=button])');if(b?.disabled)return;
+ if(f.id==='login'){b.disabled=true;$('lerr').textContent='';try{await run('login',{pw:$('pw').value});render();tick()}catch(x){b.disabled=false;$('lerr').textContent=x.message}return}
+ if(!onSheet)return closeSheet();
+ const t=b.textContent;b.disabled=true;b.textContent='저장하는 중';
+ try{if(await onSheet(new FormData(f))===false)return;closeSheet();render()}catch(x){b.disabled=false;b.textContent=t;serr(x.message)}});
+document.addEventListener('input',e=>{const t=e.target;delete $('sheet').dataset.sure;if(t.id==='q'){U.q=t.value;$('hits').innerHTML=hits()}});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(late&&!typing())render()},150));
+
+/* 새 내용 가져오기: 화면을 보고 있는 동안 20초마다, 그리고 다시 볼 때 */
+let busy=false;
+async function tick(){
+ if(!token||!me||!S||document.hidden||busy)return;
+ busy=true;const r0=S.rev;
+ try{await run('poll',{rev:S.rev});if(S&&(late||S.rev!==r0))refresh()}catch(e){}
+ busy=false}
+setInterval(tick,20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+
+const back=v=>{view=v||'records';closeSheet();render();tick()};
+if(G)try{google.script.history.setChangeHandler(e=>back(e.state?.v||e.location?.hash));google.script.url.getLocation(l=>{if(l.hash){view=l.hash;if(S)render()}})}catch(e){}
+else addEventListener('popstate',()=>back(location.hash.slice(1)));
+function start(){render();if(token)run('load').then(()=>{render();tick()}).catch(e=>{if(token){$('top').innerHTML='<div class="in"><div class="bar"><p>교역자 회의</p></div><h1>불러오지 못했습니다</h1></div>';$('main').innerHTML=`<p>${esc(e.message)}</p><p style="margin-top:1rem"><button class="btn" data-a="retry">다시 하기</button></p>`}})}
+start();
+}
+</script>
+</body>
+</html>
