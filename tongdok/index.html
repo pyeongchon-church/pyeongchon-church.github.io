@@ -532,7 +532,7 @@
 
   function guide() {
     $('install').hidden = false;
-    var r = here.get('leader') ? '속장용 링크예요' : here.get('admin') ? '관리자용 링크예요' : '';
+    var r = here.get('leader') ? '속장·교구장용 링크예요' : here.get('admin') ? '관리자용 링크예요' : '';
     if (r) { $('roleBadge').textContent = '🔑 ' + r; $('roleBadge').hidden = false; }
 
     if (isInApp) {
