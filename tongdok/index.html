@@ -841,7 +841,7 @@
   }
   $('reGo').onclick = reconnect;
   $('reLater').onclick = function () { closeLayer('reBg'); };   // 다음에 앱을 열 때 다시 물어요
-  $('reOff').onclick = function () { store(PKEY, null); renderSheet(); closeLayer('reBg'); };
+  $('reOff').onclick = function () { try { if (OS) Promise.resolve(OS.User.PushSubscription.optOut()).catch(function () {}); } catch (e) {} store(PKEY, null); renderSheet(); closeLayer('reBg'); };
   // 알림이 꺼져 있을 때: 이 휴대폰에서 켜는 방법
   function showHow() {
     var can = pushSupported() && !(isIOS && !standalone);
