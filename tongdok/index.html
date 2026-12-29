@@ -452,7 +452,7 @@
     else frame.src = src;
     var q = current.toString();
     // 주소창에는 속장·관리자 코드를 남기지 않음 (알림 서비스 등 바깥으로 새지 않게)
-    var vis = new URLSearchParams(current); vis.delete('leader'); vis.delete('admin');
+    var vis = new URLSearchParams(current); if (!isIOS || standalone) vis.delete('leader'); vis.delete('admin');   // 아이폰 사파리에서는 남겨요: '홈 화면에 추가'가 지금 주소를 그대로 담아서, 지우면 성도용으로 설치돼요
     var vq = vis.toString();
     var url = location.pathname + (vq ? '?' + vq : '');
     if (push) history.pushState({ q: q }, '', url); else history.replaceState({ q: q }, '', url);
@@ -483,6 +483,8 @@
     if (d.tongdokReady || d.tongdokShown) alive();
     // 이제 쓰지 않는 속장 링크: 잊어버리고 성도 화면으로 (화면 이동은 이어서 오는 tongdokNav 가 해요)
     if (d.tongdokRoleReset) { var ol = (current && current.get('leader')) || here.get('leader'); if (ol) store(BAD_KEY, ol); store(ROLE_KEY, null); role = null; here.delete('leader'); return; }
+    // 앱 안에서 속장·교구장 코드를 넣었어요: 속장 링크를 연 것과 똑같이 기억해요
+    if (typeof d.tongdokRole === 'string') { if (d.tongdokRole && d.tongdokRole.length <= 64) { role = 'leader=' + encodeURIComponent(d.tongdokRole); store(ROLE_KEY, role); store(BAD_KEY, null); } return; }
     if (d.tongdokReady) { innerWin = ev.source; innerOrigin = ev.origin; postPush(); holding = !!d.hold; if (!holding) hideLoading(); else setTimeout(function () { if (holding) { holding = false; hideLoading(); } }, 12000); return; }
     if (d.tongdokHello) { try { ev.source.postMessage({ tongdokStore: readKeep() }, ev.origin); } catch (e) {} return; }
     if (d.tongdokSave) { saveKeep(d.tongdokSave); return; }
