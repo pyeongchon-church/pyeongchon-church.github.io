@@ -347,7 +347,8 @@
       if (n[k] === '') delete o[k]; else o[k] = n[k];
     });
     var s = JSON.stringify(o); if (s.length <= KEEP_MAX) store(KEEP_KEY, s);
-    if ('tongdok_me' in n || 'tongdok_auth' in n) { var m = readJson(MINE_KEY); if (m && (m.k !== meKey(o) || !o.tongdok_auth)) store(MINE_KEY, null); }   // 이름을 바꾸거나 로그인이 풀리면 담아 둔 진도도 지워요
+    if ('tongdok_me' in n || 'tongdok_auth' in n) { var m = readJson(MINE_KEY); if (m && !m.r && (m.k !== meKey(o) || !o.tongdok_auth)) store(MINE_KEY, null); }   // 이름을 바꾸거나 로그인이 풀리면 담아 둔 진도도 지워요
+    if ('tongdok_lead' in n) { var pg = readJson(PAGE_KEY); if (pg && pg.lm && !roleMap(o)[pg.lm]) clearSaved(); }   // 속장·교구장 코드를 이 휴대폰에서 뺐으면 그분의 화면 틀도 지워요
   }
   function kstDay() { return new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); }
   function srcFor(p) { var q = new URLSearchParams(p), ff = fontFlag(); q.set('app', '1'); q.set('ks', '1'); if (ff) q.set('ff', ff); return EXEC + '?' + q.toString(); }
@@ -358,21 +359,30 @@
   // 열 때마다 구글을 두 번 다녀오느라 첫 화면까지 4~5초가 걸렸어요. 그래서 앱 화면과 7일치 말씀, 본인 진도를 이 휴대폰에 담아 두고
   // 다음에 열 때는 그것을 바로 띄워요(#front). 구글 화면(#frame)은 그 아래에서 서버 부르기만 이어 줘요('다리').
   //   PAGE_KEY 앱 화면 { v 표시, ver 서버 버전, pin 비밀번호 씀, h 글 }  ·  DAYS_KEY 7일치 말씀 { from, d: { 날짜: … } }  ·  MINE_KEY 본인 진도 { k 속회|이름, l 속장, p }
-  // 속장·교구장·교역자 화면은 담지 않아요. 담아 둔 것이 없거나 잘못됐으면 예전처럼 구글 화면을 그대로 보여 줘요.
+  // 속장·교구장도 본인 화면 틀과 본인 진도를 담아요(버전 75부터). 속회 분들의 이름과 기록은 담지 않고, 이어진 뒤에 서버에서 받아요.
+  //   PAGE_KEY 의 lm 누구의 화면인지 표시(성도 화면이면 ''), k 그분의 속회|이름  ·  MINE_KEY 의 r 도 같은 표시
+  // 교역자 화면은 담지 않아요. 담아 둔 것이 없거나 잘못됐으면 예전처럼 구글 화면을 그대로 보여 줘요.
   var PAGE_KEY = 'tongdok_page', DAYS_KEY = 'tongdok_days', MINE_KEY = 'tongdok_mine', DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
   var front = null, frontNo = 0, frontOff = false, frontT = 0, packT = 0, packOld = false, quietT = 0;
   var link = { on: false, ver: '', q: [], wait: {}, n: 0, t: 0, fails: 0, win: null, origin: '' };
   function readJson(k) { try { var o = JSON.parse(load(k) || 'null'); return o && typeof o === 'object' ? o : null; } catch (e) { return null; } }
   function meKey(s) { try { var m = JSON.parse(s.tongdok_me || 'null'); return m && m.g && m.n ? m.g + '|' + m.n : ''; } catch (e) { return ''; } }
   function clearSaved() { store(PAGE_KEY, null); store(DAYS_KEY, null); store(MINE_KEY, null); }
+  // 속장·교구장 코드의 표시(m)와 로그인 표(a). 이 휴대폰에서 코드를 넣은 적이 없으면 null → 예전처럼 코드부터 물어요
+  function roleMap(s) { try { var o = JSON.parse(s.tongdok_lead || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
+  function roleOf(s, code) { var o = roleMap(s), k = Object.keys(o).filter(function (x) { return o[x] === 'L:' + code || o[x] === 'G:' + code; })[0]; return k ? { m: k, a: o[k] } : null; }
+  // 이 휴대폰이 앱을 열 때 처음 뜨는 화면의 주인. 이 화면만 담아요 (교구장이 본인 속장 화면을 잠깐 볼 때 담아 둔 것이 바뀌지 않게)
+  function home() { var s = readKeep(), c = startParams().get('leader') || '', r = c ? roleOf(s, c) : null; return { code: c, m: r ? r.m : '', a: c ? (r ? r.a : '') : s.tongdok_auth || '' }; }
+  function atHome(x) { return !!current && (current.get('leader') || '') === x.code; }
   // 이 휴대폰에서 지금 바로 띄울 수 있으면 그 재료를, 아니면 null
   function frontData(p) {
     var day = kstDay();
-    if (frontOff || !('srcdoc' in HTMLIFrameElement.prototype) || p.get('leader') || p.get('admin') || p.get('view') || (p.get('d') && p.get('d') !== day)) return null;
-    var s = readKeep(), k = meKey(s); if (!k || !/^T:/.test(s.tongdok_auth || '')) return null;
-    var g = readJson(PAGE_KEY), d = readJson(DAYS_KEY); if (!g || typeof g.h !== 'string' || !d || !d.d || !d.d[day]) return null;
-    if (g.pin) { var pins = {}; try { pins = JSON.parse(s.tongdok_pin || '{}') || {}; } catch (e) {} if (!pins[k]) return null; }   // 비밀번호를 아직 넣지 않은 분은 예전 방식으로
-    var m = readJson(MINE_KEY); return { page: g.h, day: day, days: d.d, mine: m && m.k === k ? m : null };
+    if (frontOff || !('srcdoc' in HTMLIFrameElement.prototype) || p.get('admin') || p.get('view') || (p.get('d') && p.get('d') !== day)) return null;
+    var s = readKeep(), code = p.get('leader') || '', r = code ? roleOf(s, code) : null; if (code ? !r : !/^T:/.test(s.tongdok_auth || '')) return null;
+    var g = readJson(PAGE_KEY), d = readJson(DAYS_KEY); if (!g || typeof g.h !== 'string' || (g.lm || '') !== (r ? r.m : '') || !d || !d.d || !d.d[day]) return null;
+    var k = r ? String(g.k || '') : meKey(s); if (!k) return null;
+    if (g.pin && !r) { var pins = {}; try { pins = JSON.parse(s.tongdok_pin || '{}') || {}; } catch (e) {} if (!pins[k]) return null; }   // 비밀번호를 아직 넣지 않은 분은 예전 방식으로
+    var m = readJson(MINE_KEY); return { page: g.h, day: day, days: d.d, mine: m && m.k === k && (m.r || '') === (r ? r.m : '') ? m : null };
   }
   function openFront(x) {
     closeFront(); var no = frontNo, f = document.createElement('iframe');
@@ -409,38 +419,40 @@
     var b = d.tongdokBridge, r = d.tongdokRet;
     if (b) {
       if (!b.on) { clearSaved(); frontOff = true; navigate(current || startParams(), false); return; }   // 설정 탭 '저장 화면 먼저' = 끔
+      if (!b.rl && current && current.get('leader')) return dropFront();   // 서버를 74로 되돌렸을 때: 속장·교구장 일은 이어 주지 못하니 예전 방식으로
       clearTimeout(link.t); link.win = ev.source; link.origin = ev.origin; link.ver = String(b.v || ''); link.on = true; link.fails = 0;
       var q = link.q; link.q = []; q.forEach(linkSend); packSoon();
     } else if (r) { var c = link.wait[r.i]; if (!c) return; delete link.wait[r.i]; linkBack(c, !!r.ok, r.ok ? r.v : String(r.m || '')); }
     else if (d.tongdokReady || d.tongdokHello) dropFront();   // 서버가 다리를 모르는 예전 버전이면 예전 방식으로
   }
   // 하루 한 번, 또는 서버가 새 버전이거나 오늘 내용이 고쳐졌을 때 새로 담아요. 한꺼번에 몰리지 않게 몇 초씩 어긋나게 해요
-  function packNeed() { var g = readJson(PAGE_KEY), d = readJson(DAYS_KEY); return packOld || !g || !d || d.from !== kstDay() || (!!front && g.ver !== link.ver); }
+  function packNeed() { var g = readJson(PAGE_KEY), d = readJson(DAYS_KEY), x = home(); return packOld || (x.code && !x.m) || (!!g && (g.lm || '') !== x.m) || !g || !d || d.from !== kstDay() || (!!front && g.ver !== link.ver); }
   function packSoon() {
-    if (packT || !front || !link.on || !packNeed()) return;
+    if (packT || !front || !link.on || !atHome(home()) || !packNeed()) return;
     packT = setTimeout(function () {
-      packT = 0; var s = readKeep(), g = readJson(PAGE_KEY); if (!front || !link.on || !/^T:/.test(s.tongdok_auth || '')) return;
-      linkCall(0, 'getPack', [s.tongdok_auth, g ? String(g.v || '') : ''], savePack, function () {});
+      packT = 0; var x = home(), g = readJson(PAGE_KEY); if (!front || !link.on || !atHome(x) || !/^[TLG]:/.test(x.a)) return;
+      linkCall(0, 'getPack', [x.a, g ? String(g.v || '') : ''], savePack, function () {});
     }, 4000 + Math.random() * 6000);
   }
   function savePack(r) {
     if (!r || typeof r !== 'object') return;
     if (r.off) return clearSaved();
+    if (String(r.lm || '') !== home().m) return;   // 부탁한 사이 쓰는 분이 바뀌었으면 담지 않아요
     var g = readJson(PAGE_KEY), d = {}, n = 0;
     if (typeof r.html === 'string' && r.html) g = { v: String(r.id), h: r.html }; else if (!g || g.v !== r.id) return store(PAGE_KEY, null);
-    g.ver = String(r.ver || ''); g.pin = r.pin ? 1 : 0;
+    g.ver = String(r.ver || ''); g.pin = r.pin ? 1 : 0; g.lm = String(r.lm || ''); g.k = String(r.k || '');
     if (g.h.length > 700000 || g.h.indexOf('<!DOCTYPE html>') !== 0) return;
     Object.keys(r.d || {}).slice(0, 10).forEach(function (k) { var x = r.d[k]; if (DAY_RE.test(k) && x && typeof x.h === 'string' && x.h.length < 100000 && Array.isArray(x.b)) { d[k] = x; n++; } });
     if (!n || !DAY_RE.test(r.from || '')) return;
     try { localStorage.setItem(PAGE_KEY, JSON.stringify(g)); localStorage.setItem(DAYS_KEY, JSON.stringify({ from: r.from, d: d })); packOld = false; } catch (e) { clearSaved(); }   // 자리가 모자라면 담지 않아요
   }
   function saveMine(m) {
-    if (!m || typeof m !== 'object' || !m.p || typeof m.p !== 'object' || m.k !== meKey(readKeep())) return;
-    var s = JSON.stringify({ k: m.k, l: m.l ? 1 : 0, p: m.p }); if (s.length < 100000) store(MINE_KEY, s);
+    if (!m || typeof m !== 'object' || !m.p || typeof m.p !== 'object' || String(m.r || '') !== home().m || (!m.r && m.k !== meKey(readKeep()))) return;
+    var s = JSON.stringify({ k: m.k, l: m.l ? 1 : 0, p: m.p, r: String(m.r || '') }); if (s.length < 100000) store(MINE_KEY, s);
   }
   // 예전 방식으로 연 성도 화면: 다음부터 바로 열 수 있게 담을 것을 부탁해요
   function packAsk() {
-    if (front || frontOff || packT || !current || current.get('leader') || current.get('admin') || !('srcdoc' in HTMLIFrameElement.prototype) || !packNeed()) return;
+    if (front || frontOff || packT || !current || current.get('admin') || !atHome(home()) || !('srcdoc' in HTMLIFrameElement.prototype) || !packNeed()) return;
     packT = setTimeout(function () { packT = 0; var g = readJson(PAGE_KEY); if (!front && innerWin) try { innerWin.postMessage({ tongdokPackAsk: { v: g ? String(g.v || '') : '' } }, innerOrigin); } catch (e) {} }, 2500 + Math.random() * 4000);
   }
   // 30분 넘게 떠났다 돌아왔을 때: 보던 화면은 그대로 두고 뒤에서 맞춰요. 15초 안에 맞추지 못하면 예전처럼 새로 불러와요
@@ -605,9 +617,9 @@
     if (d.tongdokMine) return saveMine(d.tongdokMine);
     if (d.tongdokPack) return front ? undefined : savePack(d.tongdokPack);
     if (d.tongdokFreshOk) { clearTimeout(quietT); return; }
-    if (d.tongdokFreshNo) { clearTimeout(quietT); return navigate(current || startParams(), false); }
+    if (d.tongdokFreshNo) { clearTimeout(quietT); if (front) return dropFront(); return navigate(current || startParams(), false); }
     // 이제 쓰지 않는 속장 링크: 잊어버리고 성도 화면으로 (화면 이동은 이어서 오는 tongdokNav 가 해요)
-    if (d.tongdokRoleReset) { var ol = (current && current.get('leader')) || here.get('leader'); if (iconLead || ol) store(BAD_KEY, iconLead || ol); store(ROLE_KEY, null); role = null; here.delete('leader'); swapRole(); return; }
+    if (d.tongdokRoleReset) { var ol = (current && current.get('leader')) || here.get('leader'); if (iconLead || ol) store(BAD_KEY, iconLead || ol); store(ROLE_KEY, null); role = null; here.delete('leader'); var pg = readJson(PAGE_KEY); if (pg && pg.lm) clearSaved(); swapRole(); return; }
     // 앱 안에서 속장·교구장 코드를 넣었어요: 속장 링크를 연 것과 똑같이 기억해요
     if (typeof d.tongdokRole === 'string') { if (d.tongdokRole && d.tongdokRole.length <= 64) {
       role = 'leader=' + encodeURIComponent(d.tongdokRole); store(ROLE_KEY, role);

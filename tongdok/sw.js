@@ -1,6 +1,6 @@
 // 평촌감리교회 온집 — 앱 껍데기용 서비스 워커
 // 껍데기 파일(첫 화면, 아이콘)만 저장해 두고, 통독 내용은 항상 구글 시트에서 새로 받아옵니다.
-const CACHE = 'tongdok-shell-v15', FONTS = 'tongdok-font-v1';   // 글꼴 파일 내용을 바꾸면 FONTS 번호도 올려 주세요
+const CACHE = 'tongdok-shell-v16', FONTS = 'tongdok-font-v1';   // 글꼴 파일 내용을 바꾸면 FONTS 번호도 올려 주세요
 const DIR = new URL('./', self.location).pathname;   // 이 폴더(/tongdok/)의 파일만 다뤄요
 const FILES = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
